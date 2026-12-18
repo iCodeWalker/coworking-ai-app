@@ -4,32 +4,32 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Not started
+- UI foundation
 
 ## Current Goal
 
-- Define the immediate implementation goal here.
+- Design system complete. Awaiting the next feature spec.
 
 ## Completed
 
-- None yet.
+- [01 Design system](feature-specs/01-design-system.md) - Button, Card, Dialog, Input, Tabs, Textarea, ScrollArea, Lucide icons, shared cn() helper, and dark theme.
 
 ## In Progress
 
-- None yet.
+- None.
 
 ## Next Up
 
-- Add the next planned feature unit here.
+- No further feature specified.
 
 ## Open Questions
 
-- Add unresolved product or implementation questions here.
+- None.
 
 ## Architecture Decisions
 
-- Add decisions that affect the system design or data model.
+- Keep generated shadcn components unchanged. Apply the dark palette and radius scale in app/globals.css.
 
 ## Session Notes
 
-- Add context needed to resume work in the next session.
+- TypeScript, ESLint, all seven component imports, cn() merging, and compiled dark theme checks passed.
