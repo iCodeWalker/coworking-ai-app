@@ -4,15 +4,17 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- UI foundation
+- Editor foundation
 
 ## Current Goal
 
-- Design system complete. Awaiting the next feature spec.
+- Editor shell complete. Awaiting the next feature spec.
 
 ## Completed
 
 - [01 Design system](feature-specs/01-design-system.md) - Button, Card, Dialog, Input, Tabs, Textarea, ScrollArea, Lucide icons, shared cn() helper, and dark theme.
+
+- [02 Editor](feature-specs/02-editor.md) - Navbar, floating project sidebar, and reusable dialog content.
 
 ## In Progress
 
@@ -32,4 +34,4 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
-- TypeScript, ESLint, all seven component imports, cn() merging, and compiled dark theme checks passed.
+- TypeScript, ESLint, and server render checks passed. The sidebar opens by default. New Project stays disabled until a handler is supplied.

@@ -1,3 +1,5 @@
+import { EditorShell } from "@/components/editor/editor-shell";
+
 export default function Home() {
-  return <div className="grid min-h-dvh place-items-center">Hello All</div>;
+  return <EditorShell />;
 }
