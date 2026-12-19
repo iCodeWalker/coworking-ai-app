@@ -1,3 +1,4 @@
+import { UserButton } from "@clerk/nextjs";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -27,7 +28,9 @@ export function EditorNavbar({ isSidebarOpen, onToggleSidebar }: EditorNavbarPro
         </Button>
       </div>
       <div className="justify-self-center" />
-      <div className="justify-self-end" />
+      <div className="flex justify-self-end">
+        <UserButton />
+      </div>
     </nav>
   );
 }
