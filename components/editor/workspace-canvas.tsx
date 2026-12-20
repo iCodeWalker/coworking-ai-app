@@ -10,24 +10,28 @@ import {
   useRoom,
   useStatus,
   useUndo,
+  useUpdateMyPresence,
 } from "@liveblocks/react";
 import { useLiveblocksFlow } from "@liveblocks/react-flow";
+import { LiveMap, LiveObject } from "@liveblocks/client";
 import {
   Background, BackgroundVariant, ConnectionLineType, ConnectionMode, MarkerType,
-  ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, type DefaultEdgeOptions,
+  ReactFlow, ReactFlowProvider, useEdges, useNodes, useNodesInitialized, useReactFlow, type DefaultEdgeOptions,
 } from "@xyflow/react";
 import { LoaderCircle, WifiOff } from "lucide-react";
 import { catchError } from "next/error";
-import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
-import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { useCallback, useEffect, useRef, type DragEvent } from "react";
+import { isEditableTarget, useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { useCanvasAutosave } from "@/hooks/use-canvas-autosave";
+import type { CanvasSnapshot } from "@/lib/canvas-snapshot";
 import { createCanvasNode, readShapePayload, SHAPE_DRAG_TYPE } from "@/lib/canvas-shapes";
 import type { CanvasEdge, CanvasNode } from "@/types/canvas";
 import { CanvasControls } from "./canvas-controls";
 import { CanvasEdgeView } from "./canvas-edge";
 import { CanvasNodeView } from "./canvas-node";
+import { CanvasPresence } from "./canvas-presence";
 import { useRegisterTemplateImporter } from "./canvas-template-context";
 import { ShapePanel } from "./shape-panel";
-import type { CanvasTemplate } from "./starter-templates";
 import "@xyflow/react/dist/style.css";
 import styles from "./editor.module.css";
 
@@ -40,7 +44,7 @@ export function WorkspaceCanvas({ roomId }: WorkspaceCanvasProps) {
     <section aria-label="Project canvas" className="h-full bg-base">
       <CanvasBoundary key={roomId}>
         <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
-          <RoomProvider id={roomId} initialPresence={{ cursor: null, isThinking: false }}>
+          <RoomProvider id={roomId} initialPresence={{ cursor: null, thinking: false }}>
             <RoomCanvas />
           </RoomProvider>
         </LiveblocksProvider>
@@ -85,6 +89,7 @@ function RoomCanvas() {
 }
 
 const nodeTypes = { canvasNode: CanvasNodeView };
+const flowStorageKey = "flow";
 const edgeTypes = { canvasEdge: CanvasEdgeView };
 const defaultEdgeOptions: DefaultEdgeOptions = {
   type: "canvasEdge",
@@ -106,9 +111,36 @@ function handleDragOver(event: DragEvent<HTMLDivElement>) {
   event.dataTransfer.dropEffect = "copy";
 }
 
+function CanvasDeletion({ onDelete }: { onDelete: (selection: CanvasSnapshot) => void }) {
+  const nodes = useNodes<CanvasNode>();
+  const edges = useEdges<CanvasEdge>();
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Delete" && event.key !== "Backspace") return;
+      if (event.defaultPrevented || event.isComposing || isEditableTarget(event.target)) return;
+
+      const selected = nodes.filter((node) => node.selected);
+      const ids = new Set(selected.map((node) => node.id));
+      const removedEdges = edges.filter((edge) =>
+        edge.selected || ids.has(edge.source) || ids.has(edge.target),
+      );
+      if (!selected.length && !removedEdges.length) return;
+      event.preventDefault();
+      onDelete({ nodes: selected, edges: removedEdges });
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [nodes, edges, onDelete]);
+
+  return null;
+}
+
 function CanvasFlow() {
   const reactFlow = useReactFlow<CanvasNode, CanvasEdge>();
   const room = useRoom();
+  const updatePresence = useUpdateMyPresence();
   const undo = useUndo();
   const redo = useRedo();
   const canUndo = useCanUndo();
@@ -121,16 +153,17 @@ function CanvasFlow() {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onDelete } =
     useLiveblocksFlow<CanvasNode, CanvasEdge>({
       suspense: true,
+      storageKey: flowStorageKey,
       nodes: { initial: [] },
       edges: { initial: [] },
     });
 
   // Fit an existing graph on entry without recentering the first drop into an empty room.
-  const [fitOnOpen] = useState(nodes.length > 0);
+  const fitOnOpen = useRef(nodes.length > 0);
   const pendingImportRef = useRef<{ prevNodes: CanvasNode[] } | null>(null);
 
   const importTemplate = useCallback(
-    (template: CanvasTemplate) => {
+    (template: CanvasSnapshot) => {
       pendingImportRef.current = { prevNodes: nodes };
       room.batch(() => {
         if (nodes.length > 0 || edges.length > 0) {
@@ -168,6 +201,20 @@ function CanvasFlow() {
     [room, nodes, edges, onDelete, onNodesChange, onEdgesChange],
   );
 
+  const restoreSnapshot = useCallback((snapshot: CanvasSnapshot) => {
+    // A remote mutation may already be in Storage before React renders it.
+    const flow = room.getStorageSnapshot()?.get(flowStorageKey);
+    if (!(flow instanceof LiveObject)) throw new Error("Canvas storage unavailable");
+    const liveNodes = flow.get("nodes");
+    const liveEdges = flow.get("edges");
+    if (!(liveNodes instanceof LiveMap) || !(liveEdges instanceof LiveMap)) {
+      throw new Error("Canvas storage unavailable");
+    }
+    if (!liveNodes.size && !liveEdges.size) importTemplate(snapshot);
+  }, [room, importTemplate]);
+
+  useCanvasAutosave(room.id, { nodes, edges }, restoreSnapshot);
+
   useEffect(() => {
     if (!registerTemplateImporter) return;
     registerTemplateImporter(importTemplate);
@@ -175,11 +222,13 @@ function CanvasFlow() {
   }, [registerTemplateImporter, importTemplate]);
 
   useEffect(() => {
-    if (!pendingImportRef.current) return;
-    if (nodes === pendingImportRef.current.prevNodes) return;
-    if (!nodesInitialized || nodes.length === 0) return;
+    const pending = pendingImportRef.current;
+    if (!pending && !fitOnOpen.current) return;
+    if (nodes === pending?.prevNodes) return;
+    if (nodes.length && !nodesInitialized) return;
+    fitOnOpen.current = false;
     pendingImportRef.current = null;
-    void reactFlow.fitView({ duration: 250, padding: 0.15 });
+    if (nodes.length) void reactFlow.fitView(pending ? { duration: 250, padding: 0.15 } : {});
   }, [nodes, nodesInitialized, reactFlow]);
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
@@ -188,8 +237,15 @@ function CanvasFlow() {
     const payload = readShapePayload(event.dataTransfer.getData(SHAPE_DRAG_TYPE));
     if (!payload) return;
 
-    const position = reactFlow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
-    onNodesChange([{ type: "add", item: createCanvasNode(payload, position) }]);
+    fitOnOpen.current = false;
+    pendingImportRef.current = null;
+    // Client coordinates track the pointer regardless of where the toolbar icon was grabbed.
+    // React Flow removes the canvas offset, pan and zoom. New nodes use a centered origin.
+    const center = reactFlow.screenToFlowPosition(
+      { x: event.clientX, y: event.clientY },
+      { snapToGrid: false },
+    );
+    onNodesChange([{ type: "add", item: createCanvasNode(payload, center) }]);
   }
 
   return (
@@ -203,17 +259,22 @@ function CanvasFlow() {
       defaultEdgeOptions={defaultEdgeOptions}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
+      onMouseMove={({ clientX, clientY }) => {
+        updatePresence({ cursor: reactFlow.screenToFlowPosition({ x: clientX, y: clientY }) });
+      }}
+      onMouseLeave={() => updatePresence({ cursor: null })}
       onNodesChange={onNodesChange}
       onEdgesChange={onEdgesChange}
-      onDelete={onDelete}
+      deleteKeyCode={null}
       onConnect={onConnect}
       connectionMode={ConnectionMode.Loose}
       connectionLineType={ConnectionLineType.SmoothStep}
       isValidConnection={({ source, target }) => source !== target}
       attributionPosition="bottom-left"
-      fitView={fitOnOpen}
     >
+      <CanvasDeletion onDelete={onDelete} />
       <Background variant={BackgroundVariant.Dots} gap={22} size={1.5} />
+      <CanvasPresence />
       <CanvasControls
         reactFlow={reactFlow}
         onUndo={undo}

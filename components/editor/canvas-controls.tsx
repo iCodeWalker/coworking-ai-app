@@ -46,7 +46,9 @@ export function CanvasControls({
           size="icon"
           aria-label="Fit view"
           title="Fit view"
-          onClick={() => void reactFlow.fitView({ duration: ZOOM_DURATION })}
+          onClick={() => {
+            if (reactFlow.getNodes().length) void reactFlow.fitView({ duration: ZOOM_DURATION });
+          }}
           className="text-copy-secondary hover:bg-accent-dim hover:text-brand"
         >
           <Maximize2 className="size-4" aria-hidden />

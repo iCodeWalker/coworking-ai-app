@@ -79,6 +79,10 @@
   }
 
   /* Keep the corner controls visible without moving the graph. */
+  .workspaceMain[data-ai-open="true"] .participants {
+    right: calc(var(--copilot-width) + var(--panel-gap));
+  }
+
   .workspaceMain[data-projects-open="true"] :global(.react-flow__attribution),
   .workspaceMain[data-projects-open="true"] .controlBar {
     left: calc(var(--projects-width) + var(--panel-gap));
@@ -204,10 +208,15 @@
 }
 
 .node .handle {
+  z-index: 1;
   width: 10px;
   height: 10px;
   border-width: 1.5px;
   opacity: 0;
+}
+
+.node .handle:global(.connectable) {
+  pointer-events: all;
 }
 
 /* A larger hit area keeps the dots easy to grab without enlarging them. */

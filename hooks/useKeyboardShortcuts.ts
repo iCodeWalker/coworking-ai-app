@@ -10,7 +10,7 @@ interface UseKeyboardShortcutsOptions {
 
 const ZOOM_DURATION = 200;
 
-function isEditableTarget(target: EventTarget | null): boolean {
+export function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
   const tagName = target.tagName;

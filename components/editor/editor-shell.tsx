@@ -4,6 +4,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEditorPanels } from "@/hooks/use-editor-panels";
+import { CanvasSaveContext, type SaveControl } from "@/hooks/use-canvas-autosave";
 import { useProjectActions } from "@/hooks/use-project-actions";
 import type { EditorProjects, ProjectSummary } from "@/lib/projects";
 import { AiSidebar } from "./ai-sidebar";
@@ -25,6 +26,7 @@ export function EditorShell({
 }: EditorShellProps) {
   const { projectsOpen, aiOpen, setOpen } = useEditorPanels(!!activeProject);
   const actions = useProjectActions(activeProject?.id);
+  const [save, setSave] = useState<SaveControl>({ status: "idle" });
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const importHandlerRef = useRef<TemplateImportHandler | null>(null);
   const pendingTemplateRef = useRef<CanvasTemplate | null>(null);
@@ -40,6 +42,7 @@ export function EditorShell({
   return (
     <div className={`${styles.shell} flex h-dvh flex-col overflow-hidden`}>
       <EditorNavbar
+        save={save}
         project={activeProject}
         isSidebarOpen={projectsOpen}
         onToggleSidebar={() => setOpen("projects", !projectsOpen)}
@@ -71,22 +74,24 @@ export function EditorShell({
           data-projects-open={projectsOpen}
           data-ai-open={aiOpen}
         >
-          <CanvasTemplateProvider value={registerImportHandler}>
-            {children ?? (
-              <div className="grid h-full place-content-center justify-items-center px-6 text-center">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                  Create a project or open an existing one
-                </h1>
-                <p className="mt-2 text-sm text-copy-secondary">
-                  Start a new architecture workspace, or choose a project from the sidebar.
-                </p>
-                <Button className="mt-6" onClick={actions.createProject}>
-                  <Plus className="size-5" />
-                  New Project
-                </Button>
-              </div>
-            )}
-          </CanvasTemplateProvider>
+          <CanvasSaveContext.Provider value={setSave}>
+            <CanvasTemplateProvider value={registerImportHandler}>
+              {children ?? (
+                <div className="grid h-full place-content-center justify-items-center px-6 text-center">
+                  <h1 className="text-2xl font-semibold tracking-tight">
+                    Create a project or open an existing one
+                  </h1>
+                  <p className="mt-2 text-sm text-copy-secondary">
+                    Start a new architecture workspace, or choose a project from the sidebar.
+                  </p>
+                  <Button className="mt-6" onClick={actions.createProject}>
+                    <Plus className="size-5" />
+                    New Project
+                  </Button>
+                </div>
+              )}
+            </CanvasTemplateProvider>
+          </CanvasSaveContext.Provider>
         </main>
         {activeProject && <AiSidebar isOpen={aiOpen} onClose={() => setOpen("ai", false)} />}
       </div>

@@ -107,6 +107,8 @@ export function CanvasNodeView({ id, data, selected, dragging, isConnectable }: 
           type="source"
           position={position}
           isConnectable={isConnectable}
+          isConnectableStart={isConnectable}
+          isConnectableEnd={isConnectable}
           className={styles.handle}
         />
       ))}

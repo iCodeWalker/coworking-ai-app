@@ -49,6 +49,8 @@ Radius increases with surface depth — smaller for inner elements, larger for o
 
 ## Canvas
 
+The top-right canvas panel shows up to five overlapping collaborator avatars and an overflow count. It hides when alone. The panel shifts left of the open desktop AI sidebar. Colored pointers and matching name badges follow collaborators in canvas coordinates.
+
 ### Node Color Palette
 
 8 defined color pairs. Each pair specifies a dark node fill and a vivid contrasting text color tuned for readability on the dark canvas. `NODE_COLORS` in `types/canvas.ts` defines the color names used in shared node data.
@@ -102,9 +104,9 @@ shadcn/ui on top of Tailwind. No custom design system. Components live in `compo
 - Editor workspace: the canvas fills the window edge to edge below the compact navbar. Projects and AI Copilot float above it as inset, rounded panels with subtle shadows. Toggling either panel preserves the canvas size and graph position. On narrow screens only one sidebar opens at a time.
 - Workspace canvas: React Flow dots on the base background, a pill-shaped control bar at the bottom left above the shape panel (zoom out, fit view, zoom in, divider, undo, redo), and attribution at the bottom left. On desktop the bottom-left control bar and attribution move clear of the open projects sidebar. Loading and connection error messages stay inside the workspace.
 - Shape panel: a pill-shaped toolbar centered near the bottom of the canvas. On small screens it sits above the attribution and Liveblocks badge. A translucent preview follows the cursor at the current canvas zoom and uses the same shape, dimensions and center as the dropped node. It disappears when the drag ends.
-- Sidebar: dark surface with a subtle border. On the editor home screen the project list remains a floating overlay.
+- Sidebar: dark surface with a subtle border. On the editor home screen the project list remains a floating overlay. The floating AI Workspace uses indigo accents for AI Architect and Specs, a scrollable chat above a growing composer, and a demo spec card.
 - Modals and dialogs: centered overlay, `rounded-3xl`, dark background with backdrop blur.
-- Navbar: dark top bar with a bottom border. In a workspace, show the project name and Workspace label beside the sidebar toggle, with Share, AI and the account menu on the right.
+- Navbar: dark top bar with a bottom border. In a workspace, show the project name and Workspace label beside the sidebar toggle, with Save, Templates, Share and AI on the right. Save shows Saving... during a write and briefly shows Saved or Error. Only editor home shows the account menu.
 
 ## Icons
 

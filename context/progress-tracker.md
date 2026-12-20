@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- [18 Starter template](feature-specs/18-starter-template.md) complete
+- [21 Canvas autosave](feature-specs/21-canvas-autosave.md) complete
 
 ## Current Goal
 
-- Users can open Starter Templates from the editor navbar, preview predefined diagrams in a modal grid, and import a template to atomically replace the collaborative canvas and fit the view.
+- Persist canvas snapshots in Vercel Blob, restore only empty rooms and show save status in the workspace.
 
 ## Completed
 
@@ -54,11 +54,21 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - [18 Starter template](feature-specs/18-starter-template.md) - Created `components/editor/starter-templates.ts` (`CanvasTemplate`, `CANVAS_TEMPLATES` with 4 templates using shared canvas types and color palette), `components/editor/starter-templates-modal.tsx` with scrollable template cards and lightweight fixed-viewport SVG previews, and wired the navbar Templates button through `CanvasTemplateProvider` into `WorkspaceCanvas` to atomically clear and replace existing Liveblocks nodes/edges via `room.batch` and fit the view once measured.
 
+- [19 Presence avatars](feature-specs/19-presence-avatars.md) - The canvas shows up to five collaborator photos or initials and an overflow count. The panel hides when alone. The account button stays in the navbar. Liveblocks shares cursor positions in flow coordinates and clears them on mouse leave. Both displays exclude the current Clerk ID.
+
+- [20 AI sidebar shell](feature-specs/20-ai-sidebar-shell.md) - The floating AI Workspace includes AI Architect starter prompts, a growing composer, local preview messages and a Specs tab with a demo card. Generation and download are disabled.
+
+- [21 Canvas autosave](feature-specs/21-canvas-autosave.md) - Authorized canvas GET and PUT routes store validated JSON in private Vercel Blob and reuse Prisma's canvasJsonPath. The workspace debounces writes for 1.2 seconds, shows save status and retry, and checks Liveblocks again before restoring an empty room.
+
 ## In Progress
 
 - None.
 
 ## Next Up
+
+- Verify a signed-in save and restore with the configured private Blob store and concurrent collaborators.
+
+- Verify avatar updates and cursor movement across two signed-in sessions with different canvas zoom levels.
 
 - Check sharing and shape creation between two signed-in Clerk accounts, including profile images and access after removal.
 
@@ -89,6 +99,18 @@ Update this file whenever the current phase, active feature, or implementation s
 - Keep generated shadcn components unchanged. Apply the dark palette and radius scale in app/globals.css.
 
 ## Session Notes
+
+- Workspace fixes passed production build and lint. Simulated checks covered deletion, editable targets and save feedback. React Flow utility checks covered 18 shape/zoom combinations and 16 cardinal handle pairs. Signed-in browser and multi-client verification remain open.
+
+- Workspace canvas routes Delete and Backspace through Liveblocks including incident edges, prioritizes connection dots above resize lines, and cancels pending automatic fits on centered drops.
+
+- Workspace navbar shows temporary save feedback and keeps the account menu on editor home. Clerk avatar images are allowed over HTTPS. The canvas route already uses private Blob SDK reads and writes.
+
+- Feature 21 passed production build, TypeScript and lint. Simulated API and hook tests covered access denial, invalid input, all four starter templates, snapshot round trips, skipped loads, edits during loading, clearing the graph and retrying failed reads. No live Blob writes were made.
+
+- Feature 20 passed production build, TypeScript and lint. Simulated handlers covered starter selection, blank input, Enter submission, Shift+Enter and draft clearing. Browser layout and interaction checks remain open.
+
+- Feature 19 passed production build, TypeScript and lint. Simulated rendering covered empty rooms, duplicate self connections, conditional divider, photos, initials, overflow and cursor placement after pan and zoom.
 
 - Feature 18 passed `npx tsc --noEmit`, `npm run lint` and `npm run build` after all edits. Created `components/editor/starter-templates.ts`, `components/editor/starter-templates-modal.tsx`, and `components/editor/canvas-template-context.tsx`, and wired the navbar button and batched collaborative replacement + measured `fitView` into `EditorNavbar`, `EditorShell`, and `WorkspaceCanvas`.
 

@@ -1,10 +1,12 @@
 import { UserButton } from "@clerk/nextjs";
-import { LayoutTemplate, PanelLeftClose, PanelLeftOpen, Sparkles } from "lucide-react";
+import { Check, CircleAlert, LayoutTemplate, LoaderCircle, PanelLeftClose, PanelLeftOpen, Save, Sparkles } from "lucide-react";
+import type { SaveControl } from "@/hooks/use-canvas-autosave";
 import { Button } from "@/components/ui/button";
 import type { ProjectSummary } from "@/lib/projects";
 import { ShareDialog } from "./share-dialog";
 
 interface EditorNavbarProps {
+  save: SaveControl;
   project?: ProjectSummary;
   isSidebarOpen: boolean;
   onToggleSidebar: () => void;
@@ -14,9 +16,16 @@ interface EditorNavbarProps {
 }
 
 export function EditorNavbar({
-  project, isSidebarOpen, onToggleSidebar, isAiOpen, onToggleAi, onOpenTemplates,
+  project, save, isSidebarOpen, onToggleSidebar, isAiOpen, onToggleAi, onOpenTemplates,
 }: EditorNavbarProps) {
   const ToggleIcon = isSidebarOpen ? PanelLeftClose : PanelLeftOpen;
+  const [SaveIcon, label, iconStyle] = ({
+    idle: [Save, "Save", ""],
+    loading: [Save, "Save", ""],
+    saving: [LoaderCircle, "Saving...", "motion-safe:animate-spin"],
+    saved: [Check, "Saved", "text-success"],
+    error: [CircleAlert, "Error", "text-error"],
+  } as const)[save.status];
 
   return (
     <nav
@@ -44,6 +53,18 @@ export function EditorNavbar({
       <div className="flex shrink-0 items-center gap-2">
         {project && (
           <>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7 gap-2 text-xs dark:bg-base"
+              onClick={save.run}
+              disabled={!save.run}
+              aria-label={save.status === "error" ? "Canvas error. Retry" : `${label} canvas`}
+              title={label}
+            >
+              <SaveIcon className={`size-3.5 ${iconStyle}`} aria-hidden />
+              <span aria-live="polite">{label}</span>
+            </Button>
             {onOpenTemplates && (
               <Button
                 type="button"
@@ -72,7 +93,7 @@ export function EditorNavbar({
             </Button>
           </>
         )}
-        <UserButton />
+        {!project && <UserButton />}
       </div>
     </nav>
   );
