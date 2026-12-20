@@ -7,24 +7,27 @@ import {
   useCanRedo,
   useCanUndo,
   useRedo,
+  useRoom,
   useStatus,
   useUndo,
 } from "@liveblocks/react";
 import { useLiveblocksFlow } from "@liveblocks/react-flow";
 import {
   Background, BackgroundVariant, ConnectionLineType, ConnectionMode, MarkerType,
-  ReactFlow, ReactFlowProvider, useReactFlow, type DefaultEdgeOptions,
+  ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, type DefaultEdgeOptions,
 } from "@xyflow/react";
 import { LoaderCircle, WifiOff } from "lucide-react";
 import { catchError } from "next/error";
-import { useState, type DragEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { createCanvasNode, readShapePayload, SHAPE_DRAG_TYPE } from "@/lib/canvas-shapes";
 import type { CanvasEdge, CanvasNode } from "@/types/canvas";
 import { CanvasControls } from "./canvas-controls";
 import { CanvasEdgeView } from "./canvas-edge";
 import { CanvasNodeView } from "./canvas-node";
+import { useRegisterTemplateImporter } from "./canvas-template-context";
 import { ShapePanel } from "./shape-panel";
+import type { CanvasTemplate } from "./starter-templates";
 import "@xyflow/react/dist/style.css";
 import styles from "./editor.module.css";
 
@@ -105,10 +108,13 @@ function handleDragOver(event: DragEvent<HTMLDivElement>) {
 
 function CanvasFlow() {
   const reactFlow = useReactFlow<CanvasNode, CanvasEdge>();
+  const room = useRoom();
   const undo = useUndo();
   const redo = useRedo();
   const canUndo = useCanUndo();
   const canRedo = useCanRedo();
+  const nodesInitialized = useNodesInitialized();
+  const registerTemplateImporter = useRegisterTemplateImporter();
 
   useKeyboardShortcuts({ reactFlow, onUndo: undo, onRedo: redo });
 
@@ -121,6 +127,60 @@ function CanvasFlow() {
 
   // Fit an existing graph on entry without recentering the first drop into an empty room.
   const [fitOnOpen] = useState(nodes.length > 0);
+  const pendingImportRef = useRef<{ prevNodes: CanvasNode[] } | null>(null);
+
+  const importTemplate = useCallback(
+    (template: CanvasTemplate) => {
+      pendingImportRef.current = { prevNodes: nodes };
+      room.batch(() => {
+        if (nodes.length > 0 || edges.length > 0) {
+          onDelete({ nodes, edges });
+        }
+        if (template.nodes.length > 0) {
+          onNodesChange(
+            template.nodes.map((node) => ({
+              type: "add",
+              item: {
+                ...node,
+                position: { ...node.position },
+                data: { ...node.data },
+              },
+            })),
+          );
+        }
+        if (template.edges.length > 0) {
+          onEdgesChange(
+            template.edges.map((edge) => ({
+              type: "add",
+              item: {
+                ...edge,
+                ...(edge.style ? { style: { ...edge.style } } : {}),
+                ...(edge.markerEnd && typeof edge.markerEnd === "object"
+                  ? { markerEnd: { ...edge.markerEnd } }
+                  : {}),
+                ...(edge.data ? { data: { ...edge.data } } : {}),
+              },
+            })),
+          );
+        }
+      });
+    },
+    [room, nodes, edges, onDelete, onNodesChange, onEdgesChange],
+  );
+
+  useEffect(() => {
+    if (!registerTemplateImporter) return;
+    registerTemplateImporter(importTemplate);
+    return () => registerTemplateImporter(null);
+  }, [registerTemplateImporter, importTemplate]);
+
+  useEffect(() => {
+    if (!pendingImportRef.current) return;
+    if (nodes === pendingImportRef.current.prevNodes) return;
+    if (!nodesInitialized || nodes.length === 0) return;
+    pendingImportRef.current = null;
+    void reactFlow.fitView({ duration: 250, padding: 0.15 });
+  }, [nodes, nodesInitialized, reactFlow]);
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();

@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- [17 Canvas ergonomics](feature-specs/17-canvas-ergonomics.md) complete
+- [18 Starter template](feature-specs/18-starter-template.md) complete
 
 ## Current Goal
 
-- The canvas includes a pill-shaped bottom-left control bar (zoom out, fit view, zoom in, divider, undo, redo) above the shape panel, keyboard shortcuts via `hooks/useKeyboardShortcuts.ts`, and no minimap.
+- Users can open Starter Templates from the editor navbar, preview predefined diagrams in a modal grid, and import a template to atomically replace the collaborative canvas and fit the view.
 
 ## Completed
 
@@ -52,6 +52,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - [17 Canvas ergonomics](feature-specs/17-canvas-ergonomics.md) - Added `CanvasControls` as a pill-shaped bottom-left toolbar above the shape panel with animated React Flow zoom/fit-view buttons, divider, and disabled-aware Liveblocks undo/redo buttons; added `hooks/useKeyboardShortcuts.ts` for `+`/`=`, `-`, `Cmd/Ctrl + Z`, `Cmd/Ctrl + Shift + Z`, and `Cmd/Ctrl + Y` (skipping editable fields); and removed `<MiniMap />`.
 
+- [18 Starter template](feature-specs/18-starter-template.md) - Created `components/editor/starter-templates.ts` (`CanvasTemplate`, `CANVAS_TEMPLATES` with 4 templates using shared canvas types and color palette), `components/editor/starter-templates-modal.tsx` with scrollable template cards and lightweight fixed-viewport SVG previews, and wired the navbar Templates button through `CanvasTemplateProvider` into `WorkspaceCanvas` to atomically clear and replace existing Liveblocks nodes/edges via `room.batch` and fit the view once measured.
+
 ## In Progress
 
 - None.
@@ -87,6 +89,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - Keep generated shadcn components unchanged. Apply the dark palette and radius scale in app/globals.css.
 
 ## Session Notes
+
+- Feature 18 passed `npx tsc --noEmit`, `npm run lint` and `npm run build` after all edits. Created `components/editor/starter-templates.ts`, `components/editor/starter-templates-modal.tsx`, and `components/editor/canvas-template-context.tsx`, and wired the navbar button and batched collaborative replacement + measured `fitView` into `EditorNavbar`, `EditorShell`, and `WorkspaceCanvas`.
 
 - Feature 17 passed `npx tsc --noEmit`, `npm run lint` and `npm run build` after all edits. Created `hooks/useKeyboardShortcuts.ts` and `components/editor/canvas-controls.tsx`, wired Liveblocks `useUndo`/`useRedo`/`useCanUndo`/`useCanRedo` and removed `<MiniMap />` in `components/editor/workspace-canvas.tsx`, updated `.controlBar` layout and removed minimap rules in `components/editor/editor.module.css`, and synced `ui-context.md`.
 

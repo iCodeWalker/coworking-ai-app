@@ -1,5 +1,5 @@
 import { UserButton } from "@clerk/nextjs";
-import { PanelLeftClose, PanelLeftOpen, Sparkles } from "lucide-react";
+import { LayoutTemplate, PanelLeftClose, PanelLeftOpen, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ProjectSummary } from "@/lib/projects";
 import { ShareDialog } from "./share-dialog";
@@ -10,10 +10,11 @@ interface EditorNavbarProps {
   onToggleSidebar: () => void;
   isAiOpen: boolean;
   onToggleAi: () => void;
+  onOpenTemplates?: () => void;
 }
 
 export function EditorNavbar({
-  project, isSidebarOpen, onToggleSidebar, isAiOpen, onToggleAi,
+  project, isSidebarOpen, onToggleSidebar, isAiOpen, onToggleAi, onOpenTemplates,
 }: EditorNavbarProps) {
   const ToggleIcon = isSidebarOpen ? PanelLeftClose : PanelLeftOpen;
 
@@ -43,6 +44,19 @@ export function EditorNavbar({
       <div className="flex shrink-0 items-center gap-2">
         {project && (
           <>
+            {onOpenTemplates && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 gap-2 text-xs dark:bg-base"
+                aria-label="Starter templates"
+                onClick={onOpenTemplates}
+              >
+                <LayoutTemplate className="size-3.5" aria-hidden />
+                <span className="hidden sm:inline">Templates</span>
+              </Button>
+            )}
             <ShareDialog project={project} />
             <Button
               variant={isAiOpen ? "default" : "outline"}
