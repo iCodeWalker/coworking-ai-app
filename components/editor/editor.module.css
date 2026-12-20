@@ -9,22 +9,22 @@
   overflow: hidden;
 }
 
-.panel,
-.workspaceMain {
+.panel {
   position: absolute;
   inset-block: var(--panel-gap);
-  overflow: hidden;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100% - 2 * var(--panel-gap));
+  overflow-x: hidden;
+  overflow-y: auto;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-3xl);
   background-color: var(--bg-surface);
 }
 
-.panel {
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  max-width: calc(100% - 2 * var(--panel-gap));
-  overflow-y: auto;
+.layout:has(.workspaceMain) .panel:not([inert]) {
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--bg-base) 70%, transparent);
 }
 
 .projects {
@@ -57,7 +57,9 @@
 }
 
 .workspaceMain {
-  inset-inline: var(--panel-gap);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
 
 @media (width >= 64rem) {
@@ -76,12 +78,13 @@
     --copilot-width: clamp(17.5rem, 23vw, 21rem);
   }
 
-  .workspaceMain[data-projects-open="true"] {
-    left: calc(var(--projects-width) + 2 * var(--panel-gap));
+  /* Keep the corner controls visible without moving the graph. */
+  .workspaceMain[data-projects-open="true"] :global(.react-flow__attribution) {
+    left: calc(var(--projects-width) + var(--panel-gap));
   }
 
-  .workspaceMain[data-ai-open="true"] {
-    right: calc(var(--copilot-width) + 2 * var(--panel-gap));
+  .workspaceMain[data-ai-open="true"] :global(.react-flow__minimap) {
+    right: calc(var(--copilot-width) + var(--panel-gap));
   }
 }
 
@@ -90,8 +93,12 @@
     transition: transform 200ms ease;
   }
 
-  .workspaceMain {
-    transition: left 200ms ease, right 200ms ease;
+  .canvas :global(.react-flow__attribution) {
+    transition: left 200ms ease;
+  }
+
+  .canvas :global(.react-flow__minimap) {
+    transition: right 200ms ease;
   }
 }
 
@@ -122,6 +129,21 @@
 
 .canvas :global(.react-flow__attribution) a {
   color: var(--text-muted);
+}
+
+.canvas .shapePanel {
+  margin-bottom: 1.25rem;
+  box-shadow: 0 4px 16px var(--bg-base);
+}
+
+.shapePanel [data-slot="button"] {
+  border-radius: 50%;
+}
+
+@media (width < 36rem) {
+  .canvas .shapePanel {
+    margin-bottom: 3rem;
+  }
 }
 
 .projects [data-slot="tabs-trigger"][data-state="active"] {

@@ -22,6 +22,8 @@
   --state-error: #ff4d4f;
   --state-success: #34d399;
   --state-warning: #fbbf24;
+  --node-neutral: #1f1f1f;
+  --node-neutral-foreground: #ededed;
 }
 
 @theme inline {
@@ -62,6 +64,8 @@
   --color-destructive: var(--state-error);
   --color-success: var(--state-success);
   --color-warning: var(--state-warning);
+  --color-node-neutral: var(--node-neutral);
+  --color-node-neutral-foreground: var(--node-neutral-foreground);
 }
 
 @layer base {

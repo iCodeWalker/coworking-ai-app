@@ -72,7 +72,7 @@ Smooth-step path with an arrow marker. Default edge color: `#f8fafc`. Stroke wid
 
 ### Node Shapes
 
-6 supported shapes, defined in `types/canvas.ts` as `NODE_SHAPES`. Complex shapes (diamond, hexagon, cylinder) are rendered as inline SVGs rather than CSS borders.
+6 supported shapes, defined in `types/canvas.ts` as `NODE_SHAPES`. The floating shape panel uses a distinct icon for each shape. Feature 12 shows every dropped node as a neutral bordered rectangle with a centered label. Future shape-specific rendering will use inline SVGs for diamonds, hexagons and cylinders.
 
 - `rectangle` — default general-purpose node
 - `diamond` — decision / gateway
@@ -95,8 +95,9 @@ shadcn/ui on top of Tailwind. No custom design system. Components live in `compo
 
 ## Layout Patterns
 
-- Editor workspace: three inset, rounded panels below a compact navbar. On desktop the canvas fills the space between the open Projects and AI Copilot panels. On narrow screens the sidebars open one at a time over the canvas.
-- Workspace canvas: React Flow dots on the base background, a compact MiniMap at the top right and attribution at the bottom left. Loading and connection error messages stay inside the canvas panel.
+- Editor workspace: the canvas fills the window edge to edge below the compact navbar. Projects and AI Copilot float above it as inset, rounded panels with subtle shadows. Toggling either panel preserves the canvas size and graph position. On narrow screens only one sidebar opens at a time.
+- Workspace canvas: React Flow dots on the base background, a compact MiniMap at the top right and attribution at the bottom left. On desktop the MiniMap and attribution move clear of the open sidebars. Loading and connection error messages stay inside the workspace.
+- Shape panel: a pill-shaped toolbar centered near the bottom of the canvas. On small screens it sits above the attribution and Liveblocks badge. Dropped shapes are centered on the pointer.
 - Sidebar: dark surface with a subtle border. On the editor home screen the project list remains a floating overlay.
 - Modals and dialogs: centered overlay, `rounded-3xl`, dark background with backdrop blur.
 - Navbar: dark top bar with a bottom border. In a workspace, show the project name and Workspace label beside the sidebar toggle, with Share, AI and the account menu on the right.

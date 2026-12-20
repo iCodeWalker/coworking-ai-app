@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Base canvas complete
+- Floating workspace panels complete
 
 ## Current Goal
 
-- The workspace now opens a shared canvas after the server verifies project access. Confirm the signed-in experience with two Clerk accounts.
+- The canvas fills the window below the navbar. Confirm the signed-in collaboration experience with two Clerk accounts.
 
 ## Completed
 
@@ -36,13 +36,17 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - [11 Base canvas](feature-specs/11-base-canvas.md) - Replaced the placeholder with a Liveblocks-backed React Flow canvas. New rooms start empty. The canvas supports loose connections, fitView, a MiniMap, a dotted background, loading and connection error states. Shared canvasNode and canvasEdge types include node labels, colors and shapes.
 
+- [12 Shape panel](feature-specs/12-shape-panel.md) - A floating bottom-center toolbar offers rectangle, diamond, circle, pill, cylinder and hexagon. Dragging carries the shape and dimensions. Dropping creates a shared canvasNode with an empty label, the neutral color and a shape-timestamp-counter ID. All six shapes use the same bordered rectangle with a centered label until shape-specific rendering is added.
+
+- Floating workspace panels - Projects and AI Copilot float above the full-width canvas. The MiniMap and attribution move clear of open desktop panels while the graph and shape toolbar stay in place.
+
 ## In Progress
 
 - None.
 
 ## Next Up
 
-- Check sharing and canvas access between two signed-in Clerk accounts, including profile images and access after removal.
+- Check sharing and shape creation between two signed-in Clerk accounts, including profile images and access after removal.
 
 - Check workspace navigation, dialog focus, Enter submission and mobile dismissal in a signed-in browser.
 
@@ -53,6 +57,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - None.
 
 ## Architecture Decisions
+
+- Dropped nodes use the pointer's flow coordinates as their center. React Flow fits existing graphs on entry and leaves the viewport unchanged when the first node is dropped into an empty room. The Liveblocks node change handler adds each new node to the shared graph.
 
 - The server passes the authorized project ID to the client canvas. Each room has its own Liveblocks graph. The useLiveblocksFlow hook synchronizes node and edge changes. Controls, custom renderers, snapshot persistence and AI behavior remain outside Feature 11.
 
@@ -69,6 +75,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - Keep generated shadcn components unchanged. Apply the dark palette and radius scale in app/globals.css.
 
 ## Session Notes
+
+- Floating workspace panels passed the production build, TypeScript and lint. Edge checks with local sample data verified full canvas dimensions, unchanged pan and node positions across all desktop panel states, toolbar alignment, mobile sidebar switching and backdrop dismissal at 1280px, 1024px and 390px.
+
+- Feature 12 passed the production build, TypeScript and lint. Helper checks covered malformed payloads and 30 unique IDs at one timestamp. Two Edge sessions with simulated Clerk users, PostgreSQL and the Liveblocks development service verified all six drag payloads, sizes, node data, drop positions after pan and zoom, label centering, synchronization and room re-entry. Checked toolbar spacing at 320px and 1280px. The temporary room was deleted and the database transaction rolled back.
 
 - Feature 11 passed the production build, TypeScript and lint. Two Edge sessions used the workspace components, the auth handler, simulated Clerk identities, PostgreSQL and the Liveblocks development service. Verified empty rooms, loading, access errors, synchronized dragging, loose connections, deletion, room isolation and denied re-entry after collaborator removal. Desktop and mobile checks confirmed the MiniMap and sidebar content clear the Liveblocks badge. Temporary rooms were removed and the test transaction rolled back.
 

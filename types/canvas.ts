@@ -8,10 +8,13 @@ export const NODE_SHAPES = [
   "rectangle", "diamond", "circle", "pill", "cylinder", "hexagon",
 ] as const;
 
+export type NodeShape = (typeof NODE_SHAPES)[number];
+export const DEFAULT_NODE_COLOR = NODE_COLORS[0];
+
 export interface CanvasNodeData extends Record<string, unknown> {
   label: string;
   color?: (typeof NODE_COLORS)[number];
-  shape?: (typeof NODE_SHAPES)[number];
+  shape?: NodeShape;
 }
 
 export type CanvasNode = Node<CanvasNodeData, "canvasNode">;
