@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Authentication
+- Editor project dialogs
 
 ## Current Goal
 
-- Verify the authenticated Clerk flow with a live session.
+- Editor home and in-memory project dialogs implemented.
 
 ## Completed
 
@@ -18,11 +18,15 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - [03 Auth](feature-specs/03-auth.md) - Clerk provider, dark theme, responsive auth pages, default route protection, root redirect, protected editor and built-in user menu.
 
+- [04 Project dialogs](feature-specs/04-project-dailogs.md) - Centered editor home, live slug preview, mock create, rename and delete, owner-only sidebar actions and mobile backdrop dismissal.
+
 ## In Progress
 
 - None.
 
 ## Next Up
+
+- Check dialog focus, Enter submission and mobile dismissal in a signed-in browser.
 
 - Confirm signed-in navigation from / to /editor, profile settings and logout with a Clerk account.
 
@@ -41,4 +45,4 @@ Update this file whenever the current phase, active feature, or implementation s
 - Production build and lint passed. Signed-out HTTP checks on localhost returned 200 for both auth pages and nested steps. The root, editor, /sign-in-extra and /api/test redirected to /sign-in.
 - Local Clerk URL settings were absent. The provider and proxy share /sign-in and /sign-up defaults. No environment files changed.
 
-- TypeScript, ESLint, and server render checks passed. The sidebar opens by default. New Project stays disabled until a handler is supplied.
+- TypeScript, ESLint and isolated hook checks passed for slug updates, blank input, create, rename, cancel, delete and shared-project restrictions. Both New Project buttons use the same dialog. Changes reset on refresh.
