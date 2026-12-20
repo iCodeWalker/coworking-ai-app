@@ -4,7 +4,11 @@ import { signInUrl, signUpUrl } from "@/lib/auth-paths";
 export default clerkMiddleware(
   async (auth, request) => {
     const { pathname } = request.nextUrl;
-    if (pathname === "/api/projects" || pathname.startsWith("/api/projects/")) {
+    if (
+      pathname === "/api/liveblocks-auth" ||
+      pathname === "/api/projects" ||
+      pathname.startsWith("/api/projects/")
+    ) {
       const { isAuthenticated } = await auth();
       if (!isAuthenticated) {
         return Response.json({ error: "Unauthorized" }, { status: 401 });

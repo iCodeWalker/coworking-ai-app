@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Workspace styling
+- Base canvas complete
 
 ## Current Goal
 
-- Workspace styling complete. Confirm the experience with signed-in owner and collaborator accounts.
+- The workspace now opens a shared canvas after the server verifies project access. Confirm the signed-in experience with two Clerk accounts.
 
 ## Completed
 
@@ -32,13 +32,17 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - Workspace styling - Compact project navbar, inset Projects and AI Copilot panels, and an expanding canvas placeholder with a subtle grid and theme-based lighting.
 
+- [10 Liveblocks setup](feature-specs/10-liveblocks-setup.md) - Typed cursor and thinking presence, user metadata, deterministic theme-based cursor colors and a cached Liveblocks Node client. POST /api/liveblocks-auth checks Clerk and project membership before creating or reusing a private room and issuing a token for that project.
+
+- [11 Base canvas](feature-specs/11-base-canvas.md) - Replaced the placeholder with a Liveblocks-backed React Flow canvas. New rooms start empty. The canvas supports loose connections, fitView, a MiniMap, a dotted background, loading and connection error states. Shared canvasNode and canvasEdge types include node labels, colors and shapes.
+
 ## In Progress
 
 - None.
 
 ## Next Up
 
-- Check sharing between two signed-in Clerk accounts, including live profile images and access after removal.
+- Check sharing and canvas access between two signed-in Clerk accounts, including profile images and access after removal.
 
 - Check workspace navigation, dialog focus, Enter submission and mobile dismissal in a signed-in browser.
 
@@ -50,9 +54,13 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Architecture Decisions
 
+- The server passes the authorized project ID to the client canvas. Each room has its own Liveblocks graph. The useLiveblocksFlow hook synchronizes node and edge changes. Controls, custom renderers, snapshot persistence and AI behavior remain outside Feature 11.
+
+- The server uses LIVEBLOCKS_SECRET_KEY to grant access to one project room per session. The token includes the user's display name, avatar URL and cursor color.
+
 - An invitation grants project access to the specified email. The owner can copy the workspace URL to send it. No outbound email service or local user table is specified.
 
-- The workspace and project list share one server-side access filter. Owners qualify by Clerk user ID. Collaborator access requires a case-insensitive match to the verified primary Clerk email.
+- The workspace, project list and Liveblocks auth route share one server-side access filter. Owners qualify by Clerk user ID. Collaborator access requires a case-insensitive match to the verified primary Clerk email.
 
 - The protected workspace uses /editor/[roomId] with the project ID as the room ID. The editor sends a suffix so the API can reproduce the room ID preview without accepting arbitrary primary keys.
 
@@ -61,6 +69,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - Keep generated shadcn components unchanged. Apply the dark palette and radius scale in app/globals.css.
 
 ## Session Notes
+
+- Feature 11 passed the production build, TypeScript and lint. Two Edge sessions used the workspace components, the auth handler, simulated Clerk identities, PostgreSQL and the Liveblocks development service. Verified empty rooms, loading, access errors, synchronized dragging, loose connections, deletion, room isolation and denied re-entry after collaborator removal. Desktop and mobile checks confirmed the MiniMap and sidebar content clear the Liveblocks badge. Temporary rooms were removed and the test transaction rolled back.
+
+- Feature 10 passed the production build, TypeScript and lint. Signed-out HTTP requests returned 401. With simulated Clerk identities, PostgreSQL and the Liveblocks development service, owners and verified collaborators received tokens for the same private room. Nonmembers and removed collaborators received 403. Temporary rooms were deleted and database changes rolled back. Separate SDK checks verified session metadata, single-room permissions, stable colors, client reuse, invalid input and service errors.
 
 - Workspace styling passed the production build, TypeScript and lint. Reviewed desktop, collapsed-panel and mobile previews in Edge using sample project data and a stand-in account avatar. Mounted component checks covered sidebar toggles, mobile dismissal, project dialogs and sharing controls.
 

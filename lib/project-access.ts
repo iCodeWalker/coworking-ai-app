@@ -1,5 +1,5 @@
 import "server-only";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser, type User } from "@clerk/nextjs/server";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
@@ -8,10 +8,13 @@ export interface ProjectIdentity {
   primaryEmail: string | null;
 }
 
-export async function getVerifiedPrimaryEmail() {
-  const user = await currentUser();
+export function verifiedPrimaryEmail(user: User | null) {
   const primary = user?.primaryEmailAddress;
   return primary?.verification?.status === "verified" ? primary.emailAddress.toLowerCase() : null;
+}
+
+export async function getVerifiedPrimaryEmail() {
+  return verifiedPrimaryEmail(await currentUser());
 }
 
 export async function getCurrentIdentity(): Promise<ProjectIdentity> {

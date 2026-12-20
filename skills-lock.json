@@ -27,6 +27,22 @@
       "skillPath": "skills/clerk-setup/SKILL.md",
       "source": "clerk/skills",
       "sourceType": "github"
+    },
+    "liveblocks-best-practices": {
+      "commit": "20eb227093c6279863472bf2381939c35ab4208b",
+      "computedHash": "e6093721ad87393526c9803f05ca93a591ee6f208347a48c45d90b806fdf7323",
+      "installMode": "copy",
+      "skillPath": "skills/liveblocks-best-practices/SKILL.md",
+      "source": "liveblocks/skills",
+      "sourceType": "github"
+    },
+    "yjs-best-practices": {
+      "commit": "20eb227093c6279863472bf2381939c35ab4208b",
+      "computedHash": "fd804b1dfccda4eea0f1c46e1be3a22843ec3a376ce72f58768592ede10229ba",
+      "installMode": "copy",
+      "skillPath": "skills/yjs-best-practices/SKILL.md",
+      "source": "liveblocks/skills",
+      "sourceType": "github"
     }
   },
   "version": 2

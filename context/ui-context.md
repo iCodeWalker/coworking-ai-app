@@ -51,7 +51,7 @@ Radius increases with surface depth — smaller for inner elements, larger for o
 
 ### Node Color Palette
 
-8 defined color pairs. Each pair specifies a dark node fill and a vivid contrasting text color tuned for readability on the dark canvas. Defined in `types/canvas.ts` as `NODE_COLORS`.
+8 defined color pairs. Each pair specifies a dark node fill and a vivid contrasting text color tuned for readability on the dark canvas. `NODE_COLORS` in `types/canvas.ts` defines the color names used in shared node data.
 
 | Node fill | Text color | Character              |
 | --------- | ---------- | ---------------------- |
@@ -96,7 +96,7 @@ shadcn/ui on top of Tailwind. No custom design system. Components live in `compo
 ## Layout Patterns
 
 - Editor workspace: three inset, rounded panels below a compact navbar. On desktop the canvas fills the space between the open Projects and AI Copilot panels. On narrow screens the sidebars open one at a time over the canvas.
-- Workspace placeholder: subtle square grid, soft cyan and indigo accents, and centered compass artwork. Derive all effects from existing CSS color variables.
+- Workspace canvas: React Flow dots on the base background, a compact MiniMap at the top right and attribution at the bottom left. Loading and connection error messages stay inside the canvas panel.
 - Sidebar: dark surface with a subtle border. On the editor home screen the project list remains a floating overlay.
 - Modals and dialogs: centered overlay, `rounded-3xl`, dark background with backdrop blur.
 - Navbar: dark top bar with a bottom border. In a workspace, show the project name and Workspace label beside the sidebar toggle, with Share, AI and the account menu on the right.

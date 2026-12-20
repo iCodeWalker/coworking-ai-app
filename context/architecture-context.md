@@ -39,7 +39,8 @@
 - Only the owner or a collaborator can mutate project resources.
 - GET /api/projects lists owned projects. The editor also loads shared projects on the server by matching collaborator emails to the verified primary Clerk email, ignoring case. Only the owner can rename or delete the project itself.
 - The server checks /editor/[roomId] against the same owner or collaborator criteria before rendering the workspace. Missing and inaccessible rooms show the same denial screen. The project ID is also the Liveblocks room ID. For editor creation the server derives the ID from the name and a short random suffix supplied by the editor. Renaming preserves the ID. Requests without a suffix retain Prisma's default ID.
-- Liveblocks room tokens are issued only after verifying project membership.
+- POST /api/liveblocks-auth verifies Clerk identity and project membership before contacting Liveblocks. New rooms are private and each session grants write access only to the requested project.
+- The server renders the workspace shell after checking access. The client canvas joins the project room and uses useLiveblocksFlow to synchronize nodes and edges in Liveblocks Storage. New graphs start empty. Artifact snapshots are separate from the live graph.
 
 ## Starter System Designs
 

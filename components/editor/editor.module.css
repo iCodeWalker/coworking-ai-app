@@ -37,6 +37,17 @@
   width: var(--copilot-width);
 }
 
+/* Keep sidebar content clear of the fixed Liveblocks badge. */
+:global(body:has(#liveblocks-badge)) .copilot {
+  padding-bottom: 2.25rem;
+}
+
+@media (width < 27rem) {
+  :global(body:has(#liveblocks-badge)) .projects {
+    padding-bottom: 2.25rem;
+  }
+}
+
 .projects[inert] {
   transform: translateX(calc(-100% - 2 * var(--panel-gap)));
 }
@@ -85,25 +96,32 @@
 }
 
 .canvas {
-  --grid-line: color-mix(in srgb, var(--border-default) 12%, transparent);
-  --workspace-glow: color-mix(in srgb, var(--accent-primary-dim) 72%, transparent);
-  --copilot-glow: color-mix(in srgb, var(--accent-ai) 10%, transparent);
-  --grid-size: clamp(2.75rem, 3.8vw, 3.5rem);
-  background-image:
-    radial-gradient(ellipse 54% 55% at 50% 0%, var(--workspace-glow), transparent 78%),
-    radial-gradient(ellipse 40% 50% at 90% 96%, var(--copilot-glow), transparent 76%),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: auto, auto, var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size);
+  --xy-background-color: var(--bg-base);
+  --xy-background-pattern-color: var(--border-subtle);
+  --xy-minimap-background-color: var(--bg-elevated);
+  --xy-minimap-mask-background-color: var(--bg-surface);
+  --xy-minimap-mask-stroke-color: var(--border-subtle);
+  --xy-minimap-node-background-color: var(--accent-primary);
+  --xy-attribution-background-color: var(--bg-base);
 }
 
-.canvasIntro {
-  max-width: 36em;
+.canvas :global(.react-flow__minimap) {
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
 }
 
-.canvasHeading {
-  max-width: 20.5em;
-  font-size: clamp(1.25rem, 1.67vw, 1.5rem);
+.canvas :global(.react-flow__minimap-svg) {
+  width: clamp(6rem, 13vw, 10rem);
+  height: auto;
+}
+
+.canvas :global(.react-flow__attribution) {
+  margin: 0.75rem 1rem;
+}
+
+.canvas :global(.react-flow__attribution) a {
+  color: var(--text-muted);
 }
 
 .projects [data-slot="tabs-trigger"][data-state="active"] {

@@ -1,6 +1,6 @@
 import { AccessDenied } from "@/components/editor/access-denied";
 import { EditorShell } from "@/components/editor/editor-shell";
-import { WorkspacePlaceholder } from "@/components/editor/workspace-placeholder";
+import { WorkspaceCanvas } from "@/components/editor/workspace-canvas";
 import { getAccessibleProject, getCurrentIdentity } from "@/lib/project-access";
 import { getEditorProjects } from "@/lib/projects";
 
@@ -12,7 +12,7 @@ export default async function WorkspacePage({ params }: PageProps<"/editor/[room
   const projects = await getEditorProjects(identity);
   return (
     <EditorShell {...projects} activeProject={project}>
-      <WorkspacePlaceholder />
+      <WorkspaceCanvas roomId={project.id} />
     </EditorShell>
   );
 }
