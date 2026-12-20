@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Editor home integration
+- Project sharing
 
 ## Current Goal
 
-- Editor home integration complete. Confirm the flows in a signed-in browser.
+- Project sharing is implemented. Confirm the experience with signed-in owner and collaborator accounts.
 
 ## Completed
 
@@ -26,11 +26,17 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - [07 Wire editor home](feature-specs/07-wire-editor-home.md) - Server-loaded owned and shared projects, room ID preview, real create/rename/delete actions, and protected workspace navigation. Deleting the active project returns to /editor.
 
+- [08 Editor workspace shell](feature-specs/08-editor-workspace-shell.md) - Server-side room access, common denial screen, project navbar, active room highlighting, canvas placeholder and toggleable AI sidebar.
+
+- [09 Share dialog](feature-specs/09-share-dailog.md) - Owners can invite and remove collaborators by email and copy the workspace link. Collaborators have a read-only list. Clerk provides names and avatars when available.
+
 ## In Progress
 
 - None.
 
 ## Next Up
+
+- Check sharing between two signed-in Clerk accounts, including live profile images and access after removal.
 
 - Check workspace navigation, dialog focus, Enter submission and mobile dismissal in a signed-in browser.
 
@@ -42,13 +48,21 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Architecture Decisions
 
-- Extract the inline project query for server use and use /editor/[projectId] for the protected workspace shell. The editor sends a suffix so the API can reproduce the room ID preview without accepting arbitrary primary keys.
+- An invitation grants project access to the specified email. The owner can copy the workspace URL to send it. No outbound email service or local user table is specified.
+
+- The workspace and project list share one server-side access filter. Owners qualify by Clerk user ID. Collaborator access requires a case-insensitive match to the verified primary Clerk email.
+
+- The protected workspace uses /editor/[roomId] with the project ID as the room ID. The editor sends a suffix so the API can reproduce the room ID preview without accepting arbitrary primary keys.
 
 - Use Prisma 7 with the existing PostgreSQL adapter. The collaborator's unique project/email pair avoids an extra ID. The optional canvas path stays empty until a snapshot exists.
 
 - Keep generated shadcn components unchanged. Apply the dark palette and radius scale in app/globals.css.
 
 ## Session Notes
+
+- Feature 09 passed production build, TypeScript, ESLint and signed-out HTTP checks. A rolled-back PostgreSQL test with simulated Clerk identities covered role restrictions, email normalization, duplicate invites and access revocation. Mounted dialog tests verified owner and read-only views, simulated profile data, invite, remove and the two-second Copied! state. A live Clerk query confirmed the unknown-email fallback.
+
+- Feature 08 passed the production build, TypeScript, ESLint and signed-out HTTP redirects. Server-render tests with simulated Clerk identities and a rolled-back PostgreSQL transaction verified owner and collaborator views and identical denial screens for missing or inaccessible rooms. Isolated panel tests covered desktop toggles, narrow-screen overlays and resizing. Signed-in browser checks remain open.
 
 - Feature 07 passed production build, TypeScript, ESLint and server-render checks. Tests used simulated Clerk identities and router calls with real PostgreSQL transactions. Verified owned and shared visibility, owner-only actions, room ID agreement, rename, and both delete paths. Rollback left no test projects. The workspace is an editor shell pending canvas integration.
 

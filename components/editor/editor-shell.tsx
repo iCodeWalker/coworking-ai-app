@@ -1,46 +1,51 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ProjectDialog } from "./project-dialog";
+import { useEditorPanels } from "@/hooks/use-editor-panels";
 import { useProjectActions } from "@/hooks/use-project-actions";
-import type { EditorProjects } from "@/lib/projects";
+import type { EditorProjects, ProjectSummary } from "@/lib/projects";
+import { AiSidebar } from "./ai-sidebar";
 import { EditorNavbar } from "./editor-navbar";
+import { ProjectDialog } from "./project-dialog";
 import { ProjectSidebar } from "./project-sidebar";
 
 interface EditorShellProps extends EditorProjects {
-  activeProjectId?: string;
+  activeProject?: ProjectSummary;
   children?: ReactNode;
 }
 
 export function EditorShell({
-  ownedProjects, sharedProjects, activeProjectId, children,
+  ownedProjects, sharedProjects, activeProject, children,
 }: EditorShellProps) {
-  const [isOpen, setIsOpen] = useState(true);
-  const actions = useProjectActions(activeProjectId);
+  const { projectsOpen, aiOpen, setOpen } = useEditorPanels(!!activeProject);
+  const actions = useProjectActions(activeProject?.id);
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-dvh flex-col overflow-hidden">
       <EditorNavbar
-        isSidebarOpen={isOpen}
-        onToggleSidebar={() => setIsOpen((open) => !open)}
+        project={activeProject}
+        isSidebarOpen={projectsOpen}
+        onToggleSidebar={() => setOpen("projects", !projectsOpen)}
+        isAiOpen={aiOpen}
+        onToggleAi={() => setOpen("ai", !aiOpen)}
       />
       <div className="relative isolate min-h-0 flex-1 overflow-hidden">
-        {isOpen && (
+        {(projectsOpen || aiOpen) && (
           <button
             type="button"
-            aria-label="Dismiss projects"
-            className="absolute inset-0 z-10 bg-base/70 md:hidden"
-            onClick={() => setIsOpen(false)}
+            aria-label="Dismiss sidebar"
+            className={`absolute inset-0 z-10 bg-base/70 ${activeProject ? "lg:hidden" : "md:hidden"}`}
+            onClick={() => setOpen(projectsOpen ? "projects" : "ai", false)}
           />
         )}
         <ProjectSidebar
-          isOpen={isOpen}
-          onClose={() => setIsOpen(false)}
+          isOpen={projectsOpen}
+          onClose={() => setOpen("projects", false)}
           ownedProjects={ownedProjects}
           sharedProjects={sharedProjects}
-          activeProjectId={activeProjectId}
+          activeProjectId={activeProject?.id}
           onNewProject={actions.createProject}
           onRename={actions.renameProject}
           onDelete={actions.deleteProject}
@@ -61,6 +66,7 @@ export function EditorShell({
             </div>
           )}
         </main>
+        {activeProject && <AiSidebar isOpen={aiOpen} onClose={() => setOpen("ai", false)} />}
       </div>
       <ProjectDialog {...actions} />
     </div>

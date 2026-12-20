@@ -1,6 +1,6 @@
 import "server-only";
-import { auth, currentUser } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
+import { projectAccessFilter, type ProjectIdentity } from "@/lib/project-access";
 
 export interface ProjectSummary {
   id: string;
@@ -19,33 +19,18 @@ export function getOwnedProjects(ownerId: string) {
   });
 }
 
-async function getSharedProjects(userId: string) {
-  const user = await currentUser();
-  const emails = user?.emailAddresses
-    .filter((address) => address.verification?.status === "verified")
-    .map((address) => address.emailAddress);
-  if (!emails?.length) return [];
-
-  return prisma.project.findMany({
-    where: {
-      ownerId: { not: userId },
-      collaborators: {
-        some: { email: { in: emails, mode: "insensitive" } },
-      },
-    },
-    select: { id: true, name: true },
+export async function getEditorProjects(identity: ProjectIdentity): Promise<EditorProjects> {
+  const projects = await prisma.project.findMany({
+    where: projectAccessFilter(identity),
+    select: { id: true, name: true, ownerId: true },
     orderBy: { createdAt: "desc" },
   });
-}
 
-export async function getEditorProjects(): Promise<EditorProjects> {
-  const { userId } = await auth.protect();
-  const [owned, sharedProjects] = await Promise.all([
-    getOwnedProjects(userId),
-    getSharedProjects(userId),
-  ]);
-  return {
-    ownedProjects: owned.map(({ id, name }) => ({ id, name })),
-    sharedProjects,
-  };
+  const ownedProjects: ProjectSummary[] = [];
+  const sharedProjects: ProjectSummary[] = [];
+  for (const { id, name, ownerId } of projects) {
+    const list = ownerId === identity.userId ? ownedProjects : sharedProjects;
+    list.push({ id, name });
+  }
+  return { ownedProjects, sharedProjects };
 }

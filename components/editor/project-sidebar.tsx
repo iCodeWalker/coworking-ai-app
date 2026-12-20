@@ -54,7 +54,13 @@ export function ProjectSidebar({
               {items.length ? (
                 <ul className="space-y-1 py-2">
                   {items.map((project) => (
-                    <li key={project.id} className="flex min-h-11 items-center gap-1 rounded-xl px-2 hover:bg-subtle">
+                    <li
+                      key={project.id}
+                      className={cn(
+                        "flex min-h-11 items-center gap-1 rounded-xl px-2",
+                        project.id === activeProjectId ? "bg-accent-dim" : "hover:bg-subtle",
+                      )}
+                    >
                       <Link
                         href={workspacePath(project.id)}
                         aria-current={project.id === activeProjectId ? "page" : undefined}

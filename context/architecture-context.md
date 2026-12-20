@@ -33,10 +33,12 @@
 
 - Every project has a single owner (Clerk user ID).
 - Projects can include additional collaborators.
+- Members can view the collaborator list. Only the owner can add or remove email addresses. The project link identifies a workspace and never grants access on its own.
+- New collaborator emails are trimmed and stored in lowercase. Clerk Backend API lookups supply names and avatars at read time. No local user profiles are stored.
 - Only authenticated users can access protected routes.
 - Only the owner or a collaborator can mutate project resources.
-- GET /api/projects lists owned projects. The editor also loads shared projects on the server by matching collaborator emails to verified Clerk email addresses. Only the owner can rename or delete the project itself.
-- The workspace at /editor/[projectId] requires membership in either list. Its project ID is also its Liveblocks room ID. For editor creation the server derives the ID from the name and a short random suffix supplied by the editor. Renaming preserves the ID. Requests without a suffix retain Prisma's default ID.
+- GET /api/projects lists owned projects. The editor also loads shared projects on the server by matching collaborator emails to the verified primary Clerk email, ignoring case. Only the owner can rename or delete the project itself.
+- The server checks /editor/[roomId] against the same owner or collaborator criteria before rendering the workspace. Missing and inaccessible rooms show the same denial screen. The project ID is also the Liveblocks room ID. For editor creation the server derives the ID from the name and a short random suffix supplied by the editor. Renaming preserves the ID. Requests without a suffix retain Prisma's default ID.
 - Liveblocks room tokens are issued only after verifying project membership.
 
 ## Starter System Designs
