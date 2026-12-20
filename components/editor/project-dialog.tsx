@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { EditorDialogContent } from "./editor-dialog-content";
-import type { useProjectDialogs } from "./use-project-dialogs";
+import type { useProjectActions } from "@/hooks/use-project-actions";
 
 const titles = {
   create: "Create Project",
@@ -11,8 +11,8 @@ const titles = {
 };
 
 export function ProjectDialog({
-  dialog, name, setName, slug, isLoading, close, submit,
-}: ReturnType<typeof useProjectDialogs>) {
+  dialog, name, setName, roomId, isLoading, error, close, submit,
+}: ReturnType<typeof useProjectActions>) {
   if (!dialog) return null;
 
   const deleting = dialog.type === "delete";
@@ -37,7 +37,7 @@ export function ProjectDialog({
               variant={deleting ? "destructive" : "default"}
               disabled={isLoading || (!deleting && !name.trim())}
             >
-              {title}
+              {isLoading ? "Working…" : title}
             </Button>
           </>
         }
@@ -57,17 +57,19 @@ export function ProjectDialog({
                 id="project-name"
                 autoFocus
                 required
+                disabled={isLoading}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
               />
               {dialog.type === "create" && (
                 <p className="wrap-anywhere text-copy-muted">
-                  Slug: <output className="font-mono text-copy-secondary">{slug || "—"}</output>
+                  Room ID: <output className="font-mono text-copy-secondary">{roomId || "—"}</output>
                 </p>
               )}
             </>
           )}
         </form>
+        {error && <p role="alert" className="text-sm text-error">{error}</p>}
       </EditorDialogContent>
     </Dialog>
   );

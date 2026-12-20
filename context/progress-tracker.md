@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Prisma project storage
+- Editor home integration
 
 ## Current Goal
 
-- Prisma foundation complete. The editor still uses mock projects.
+- Editor home integration complete. Confirm the flows in a signed-in browser.
 
 ## Completed
 
@@ -22,13 +22,17 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - [05 Prisma](feature-specs/05-prisma.md) - Project and collaborator models, cached client, automatic generation and initial migration. Production build and TypeScript passed.
 
+- [06 Project APIs](feature-specs/06-project-apis.md) - Owner-scoped list, create, rename and delete endpoints. Requests without a room suffix use Prisma's default ID. Missing names default to Untitled Project.
+
+- [07 Wire editor home](feature-specs/07-wire-editor-home.md) - Server-loaded owned and shared projects, room ID preview, real create/rename/delete actions, and protected workspace navigation. Deleting the active project returns to /editor.
+
 ## In Progress
 
 - None.
 
 ## Next Up
 
-- Check dialog focus, Enter submission and mobile dismissal in a signed-in browser.
+- Check workspace navigation, dialog focus, Enter submission and mobile dismissal in a signed-in browser.
 
 - Confirm signed-in navigation from / to /editor, profile settings and logout with a Clerk account.
 
@@ -38,11 +42,17 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Architecture Decisions
 
+- Extract the inline project query for server use and use /editor/[projectId] for the protected workspace shell. The editor sends a suffix so the API can reproduce the room ID preview without accepting arbitrary primary keys.
+
 - Use Prisma 7 with the existing PostgreSQL adapter. The collaborator's unique project/email pair avoids an extra ID. The optional canvas path stays empty until a snapshot exists.
 
 - Keep generated shadcn components unchanged. Apply the dark palette and radius scale in app/globals.css.
 
 ## Session Notes
+
+- Feature 07 passed production build, TypeScript, ESLint and server-render checks. Tests used simulated Clerk identities and router calls with real PostgreSQL transactions. Verified owned and shared visibility, owner-only actions, room ID agreement, rename, and both delete paths. Rollback left no test projects. The workspace is an editor shell pending canvas integration.
+
+- Feature 06 passed production build, TypeScript and targeted lint. All four methods returned 401 over HTTP when signed out. Isolated handler checks with simulated Clerk and Prisma covered owner filtering, default names, input validation, owner mutations, 403 and 404. Live authenticated database mutations remain untested.
 
 - Applied 20261220000000_init. Prisma found no schema drift. Development cache and read-only queries on both tables passed with the direct PostgreSQL adapter. Accelerate was not live-tested.
 
@@ -51,4 +61,4 @@ Update this file whenever the current phase, active feature, or implementation s
 - Production build and lint passed. Signed-out HTTP checks on localhost returned 200 for both auth pages and nested steps. The root, editor, /sign-in-extra and /api/test redirected to /sign-in.
 - Local Clerk URL settings were absent. The provider and proxy share /sign-in and /sign-up defaults. No environment files changed.
 
-- TypeScript, ESLint and isolated hook checks passed for slug updates, blank input, create, rename, cancel, delete and shared-project restrictions. Both New Project buttons use the same dialog. Changes reset on refresh.
+- Feature 04 used temporary in-memory projects. Feature 07 replaces them with persisted data and retains the shared New Project dialog.

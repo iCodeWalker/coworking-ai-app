@@ -1,16 +1,18 @@
 import { FolderOpen, Pencil, Plus, Trash2, Users, X } from "lucide-react";
-import type { Project } from "./use-project-dialogs";
+import Link from "next/link";
+import type { EditorProjects, ProjectSummary } from "@/lib/projects";
+import { workspacePath } from "@/lib/project-room";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
-interface ProjectSidebarProps {
+interface ProjectSidebarProps extends EditorProjects {
   isOpen: boolean;
   onClose: () => void;
-  projects: Project[];
+  activeProjectId?: string;
   onNewProject: () => void;
-  onRename: (project: Project) => void;
-  onDelete: (project: Project) => void;
+  onRename: (project: ProjectSummary) => void;
+  onDelete: (project: ProjectSummary) => void;
 }
 
 const groups = [
@@ -19,8 +21,10 @@ const groups = [
 ];
 
 export function ProjectSidebar({
-  isOpen, onClose, projects, onNewProject, onRename, onDelete,
+  isOpen, onClose, ownedProjects, sharedProjects, activeProjectId,
+  onNewProject, onRename, onDelete,
 }: ProjectSidebarProps) {
+  const sharedActive = sharedProjects.some((project) => project.id === activeProjectId);
   return (
     <aside
       id="project-sidebar"
@@ -37,23 +41,30 @@ export function ProjectSidebar({
           <X className="size-5 text-copy-secondary" />
         </Button>
       </header>
-      <Tabs defaultValue="mine" className="min-h-0 flex-1">
+      <Tabs defaultValue={sharedActive ? "shared" : "mine"} className="min-h-0 flex-1">
         <TabsList aria-label="Project groups" className="w-full">
           {groups.map(({ value, label }) => (
             <TabsTrigger key={value} value={value}>{label}</TabsTrigger>
           ))}
         </TabsList>
         {groups.map(({ value, icon: Icon, message }) => {
-          const items = projects.filter((project) => project.owned === (value === "mine"));
+          const items = value === "mine" ? ownedProjects : sharedProjects;
           return (
             <TabsContent key={value} value={value} className="min-h-0 overflow-y-auto">
               {items.length ? (
                 <ul className="space-y-1 py-2">
                   {items.map((project) => (
                     <li key={project.id} className="flex min-h-11 items-center gap-1 rounded-xl px-2 hover:bg-subtle">
-                      <Icon className="mr-2 size-4 shrink-0 text-copy-muted" aria-hidden />
-                      <span className="flex-1 truncate text-sm" title={project.name}>{project.name}</span>
-                      {project.owned && (
+                      <Link
+                        href={workspacePath(project.id)}
+                        aria-current={project.id === activeProjectId ? "page" : undefined}
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-sm aria-[current=page]:text-brand"
+                        title={project.name}
+                      >
+                        <Icon className="size-4 shrink-0" aria-hidden />
+                        <span className="truncate">{project.name}</span>
+                      </Link>
+                      {value === "mine" && (
                         <>
                           <Button variant="ghost" size="icon-sm" aria-label={`Rename ${project.name}`} onClick={() => onRename(project)}>
                             <Pencil className="size-4" />

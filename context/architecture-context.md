@@ -35,6 +35,8 @@
 - Projects can include additional collaborators.
 - Only authenticated users can access protected routes.
 - Only the owner or a collaborator can mutate project resources.
+- GET /api/projects lists owned projects. The editor also loads shared projects on the server by matching collaborator emails to verified Clerk email addresses. Only the owner can rename or delete the project itself.
+- The workspace at /editor/[projectId] requires membership in either list. Its project ID is also its Liveblocks room ID. For editor creation the server derives the ID from the name and a short random suffix supplied by the editor. Renaming preserves the ID. Requests without a suffix retain Prisma's default ID.
 - Liveblocks room tokens are issued only after verifying project membership.
 
 ## Starter System Designs
