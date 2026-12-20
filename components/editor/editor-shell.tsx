@@ -10,6 +10,7 @@ import { AiSidebar } from "./ai-sidebar";
 import { EditorNavbar } from "./editor-navbar";
 import { ProjectDialog } from "./project-dialog";
 import { ProjectSidebar } from "./project-sidebar";
+import styles from "./editor.module.css";
 
 interface EditorShellProps extends EditorProjects {
   activeProject?: ProjectSummary;
@@ -23,7 +24,7 @@ export function EditorShell({
   const actions = useProjectActions(activeProject?.id);
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
+    <div className={`${styles.shell} flex h-dvh flex-col overflow-hidden`}>
       <EditorNavbar
         project={activeProject}
         isSidebarOpen={projectsOpen}
@@ -31,7 +32,7 @@ export function EditorShell({
         isAiOpen={aiOpen}
         onToggleAi={() => setOpen("ai", !aiOpen)}
       />
-      <div className="relative isolate min-h-0 flex-1 overflow-hidden">
+      <div className={styles.layout}>
         {(projectsOpen || aiOpen) && (
           <button
             type="button"
@@ -50,7 +51,11 @@ export function EditorShell({
           onRename={actions.renameProject}
           onDelete={actions.deleteProject}
         />
-        <main className="relative z-0 h-full">
+        <main
+          className={activeProject ? styles.workspaceMain : "relative z-0 h-full"}
+          data-projects-open={projectsOpen}
+          data-ai-open={aiOpen}
+        >
           {children ?? (
             <div className="grid h-full place-content-center justify-items-center px-6 text-center">
               <h1 className="text-2xl font-semibold tracking-tight">

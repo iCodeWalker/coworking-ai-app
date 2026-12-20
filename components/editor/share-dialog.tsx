@@ -17,8 +17,13 @@ export function ShareDialog({ project }: { project: ProjectSummary }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" aria-label="Share project">
-          <Share2 className="size-4" aria-hidden />
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-7 gap-2 text-xs dark:bg-base"
+          aria-label="Share project"
+        >
+          <Share2 className="size-3.5" aria-hidden />
           <span className="hidden sm:inline">Share</span>
         </Button>
       </DialogTrigger>

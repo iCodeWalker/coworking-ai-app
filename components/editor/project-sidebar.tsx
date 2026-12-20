@@ -5,6 +5,7 @@ import { workspacePath } from "@/lib/project-room";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import styles from "./editor.module.css";
 
 interface ProjectSidebarProps extends EditorProjects {
   isOpen: boolean;
@@ -30,19 +31,16 @@ export function ProjectSidebar({
       id="project-sidebar"
       aria-labelledby="projects-heading"
       inert={!isOpen}
-      className={cn(
-        "absolute inset-y-3 left-3 z-10 flex w-80 max-w-[calc(100%-1.5rem)] flex-col gap-4 overflow-y-auto rounded-2xl border border-surface-border bg-surface/95 p-4 shadow-xl backdrop-blur-md transition-transform duration-200 motion-reduce:transition-none",
-        !isOpen && "-translate-x-[calc(100%+1rem)] shadow-none",
-      )}
+      className={cn(styles.panel, styles.projects)}
     >
-      <header className="flex items-center justify-between">
-        <h2 id="projects-heading" className="text-lg font-semibold">Projects</h2>
-        <Button variant="ghost" size="icon" aria-label="Close sidebar" onClick={onClose}>
-          <X className="size-5 text-copy-secondary" />
+      <header className="flex h-12 shrink-0 items-center justify-between border-b border-surface-border pr-3 pl-4">
+        <h2 id="projects-heading" className="text-sm font-medium">Projects</h2>
+        <Button variant="ghost" size="icon-sm" aria-label="Close sidebar" onClick={onClose}>
+          <X className="size-4" />
         </Button>
       </header>
-      <Tabs defaultValue={sharedActive ? "shared" : "mine"} className="min-h-0 flex-1">
-        <TabsList aria-label="Project groups" className="w-full">
+      <Tabs defaultValue={sharedActive ? "shared" : "mine"} className="min-h-0 flex-1 gap-4 p-3">
+        <TabsList aria-label="Project groups" className="w-full shrink-0 bg-subtle group-data-[orientation=horizontal]/tabs:h-8">
           {groups.map(({ value, label }) => (
             <TabsTrigger key={value} value={value}>{label}</TabsTrigger>
           ))}
@@ -52,33 +50,39 @@ export function ProjectSidebar({
           return (
             <TabsContent key={value} value={value} className="min-h-0 overflow-y-auto">
               {items.length ? (
-                <ul className="space-y-1 py-2">
+                <ul className="space-y-1">
                   {items.map((project) => (
                     <li
                       key={project.id}
                       className={cn(
-                        "flex min-h-11 items-center gap-1 rounded-xl px-2",
-                        project.id === activeProjectId ? "bg-accent-dim" : "hover:bg-subtle",
+                        styles.projectRow,
+                        "flex min-h-10 items-center gap-1 rounded-2xl border pr-1 pl-2",
+                        project.id === activeProjectId
+                          ? "border-surface-border-subtle bg-accent-dim"
+                          : "border-surface hover:bg-subtle",
                       )}
                     >
                       <Link
                         href={workspacePath(project.id)}
                         aria-current={project.id === activeProjectId ? "page" : undefined}
-                        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-sm aria-[current=page]:text-brand"
+                        className="group flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-xl text-sm outline-offset-[-2px] focus-visible:outline-brand"
                         title={project.name}
                       >
-                        <Icon className="size-4 shrink-0" aria-hidden />
+                        <span
+                          className="size-1.5 shrink-0 rounded-full bg-copy-faint group-aria-[current=page]:bg-brand"
+                          aria-hidden
+                        />
                         <span className="truncate">{project.name}</span>
                       </Link>
                       {value === "mine" && (
-                        <>
+                        <div className={cn(styles.projectActions, "flex transition-opacity motion-reduce:transition-none")}>
                           <Button variant="ghost" size="icon-sm" aria-label={`Rename ${project.name}`} onClick={() => onRename(project)}>
                             <Pencil className="size-4" />
                           </Button>
                           <Button variant="ghost" size="icon-sm" aria-label={`Delete ${project.name}`} onClick={() => onDelete(project)}>
                             <Trash2 className="size-4 text-error" />
                           </Button>
-                        </>
+                        </div>
                       )}
                     </li>
                   ))}
@@ -93,10 +97,12 @@ export function ProjectSidebar({
           );
         })}
       </Tabs>
-      <Button className="w-full" onClick={onNewProject}>
-        <Plus className="size-5" />
-        New Project
-      </Button>
+      <footer className="shrink-0 border-t border-surface-border p-3">
+        <Button className="h-8 w-full" onClick={onNewProject}>
+          <Plus className="size-4" />
+          New Project
+        </Button>
+      </footer>
     </aside>
   );
 }

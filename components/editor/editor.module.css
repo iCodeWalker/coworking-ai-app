@@ -1,0 +1,119 @@
+.layout {
+  --panel-gap: clamp(0.625rem, 0.8vw, 0.75rem);
+  --projects-width: 18rem;
+  --copilot-width: 21rem;
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel,
+.workspaceMain {
+  position: absolute;
+  inset-block: var(--panel-gap);
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-3xl);
+  background-color: var(--bg-surface);
+}
+
+.panel {
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100% - 2 * var(--panel-gap));
+  overflow-y: auto;
+}
+
+.projects {
+  left: var(--panel-gap);
+  width: var(--projects-width);
+}
+
+.copilot {
+  right: var(--panel-gap);
+  width: var(--copilot-width);
+}
+
+.projects[inert] {
+  transform: translateX(calc(-100% - 2 * var(--panel-gap)));
+}
+
+.copilot[inert] {
+  transform: translateX(calc(100% + 2 * var(--panel-gap)));
+}
+
+.workspaceMain {
+  inset-inline: var(--panel-gap);
+}
+
+@media (width >= 64rem) {
+  /* Scale the workspace controls with the panels, without affecting dialogs or mobile. */
+  .shell {
+    --spacing: clamp(0.215rem, 0.28vw, 0.25rem);
+    --text-xs: clamp(0.6875rem, 0.86vw, 0.75rem);
+    --text-sm: clamp(0.75rem, 1vw, 0.875rem);
+    --radius-xl: calc(3 * var(--spacing));
+    --radius-2xl: calc(4 * var(--spacing));
+    --radius-3xl: calc(6 * var(--spacing));
+  }
+
+  .layout {
+    --projects-width: clamp(15rem, 19.8vw, 18rem);
+    --copilot-width: clamp(17.5rem, 23vw, 21rem);
+  }
+
+  .workspaceMain[data-projects-open="true"] {
+    left: calc(var(--projects-width) + 2 * var(--panel-gap));
+  }
+
+  .workspaceMain[data-ai-open="true"] {
+    right: calc(var(--copilot-width) + 2 * var(--panel-gap));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    transition: transform 200ms ease;
+  }
+
+  .workspaceMain {
+    transition: left 200ms ease, right 200ms ease;
+  }
+}
+
+.canvas {
+  --grid-line: color-mix(in srgb, var(--border-default) 12%, transparent);
+  --workspace-glow: color-mix(in srgb, var(--accent-primary-dim) 72%, transparent);
+  --copilot-glow: color-mix(in srgb, var(--accent-ai) 10%, transparent);
+  --grid-size: clamp(2.75rem, 3.8vw, 3.5rem);
+  background-image:
+    radial-gradient(ellipse 54% 55% at 50% 0%, var(--workspace-glow), transparent 78%),
+    radial-gradient(ellipse 40% 50% at 90% 96%, var(--copilot-glow), transparent 76%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: auto, auto, var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size);
+}
+
+.canvasIntro {
+  max-width: 36em;
+}
+
+.canvasHeading {
+  max-width: 20.5em;
+  font-size: clamp(1.25rem, 1.67vw, 1.5rem);
+}
+
+.projects [data-slot="tabs-trigger"][data-state="active"] {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  border-color: var(--bg-base);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .projectRow:not(:hover, :focus-within) .projectActions {
+    opacity: 0;
+  }
+}

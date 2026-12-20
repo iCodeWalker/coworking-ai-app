@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Project sharing
+- Workspace styling
 
 ## Current Goal
 
-- Project sharing is implemented. Confirm the experience with signed-in owner and collaborator accounts.
+- Workspace styling complete. Confirm the experience with signed-in owner and collaborator accounts.
 
 ## Completed
 
@@ -29,6 +29,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - [08 Editor workspace shell](feature-specs/08-editor-workspace-shell.md) - Server-side room access, common denial screen, project navbar, active room highlighting, canvas placeholder and toggleable AI sidebar.
 
 - [09 Share dialog](feature-specs/09-share-dailog.md) - Owners can invite and remove collaborators by email and copy the workspace link. Collaborators have a read-only list. Clerk provides names and avatars when available.
+
+- Workspace styling - Compact project navbar, inset Projects and AI Copilot panels, and an expanding canvas placeholder with a subtle grid and theme-based lighting.
 
 ## In Progress
 
@@ -59,6 +61,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - Keep generated shadcn components unchanged. Apply the dark palette and radius scale in app/globals.css.
 
 ## Session Notes
+
+- Workspace styling passed the production build, TypeScript and lint. Reviewed desktop, collapsed-panel and mobile previews in Edge using sample project data and a stand-in account avatar. Mounted component checks covered sidebar toggles, mobile dismissal, project dialogs and sharing controls.
 
 - Feature 09 passed production build, TypeScript, ESLint and signed-out HTTP checks. A rolled-back PostgreSQL test with simulated Clerk identities covered role restrictions, email normalization, duplicate invites and access revocation. Mounted dialog tests verified owner and read-only views, simulated profile data, invite, remove and the two-second Copied! state. A live Clerk query confirmed the unknown-email fallback.
 
