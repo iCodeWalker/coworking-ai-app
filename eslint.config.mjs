@@ -9,6 +9,9 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    "generated/prisma/**",
+    // Third-party Prisma upgrade scripts installed for coding assistants.
+    "{.agents,.claude,.cursor,.devin}/skills/prisma-8/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
