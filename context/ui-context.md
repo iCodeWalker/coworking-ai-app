@@ -68,11 +68,11 @@ Default node color: `#1F1F1F` with `#EDEDED` text.
 
 ### Edge Style
 
-Smooth-step path with an arrow marker. Default edge color: `#f8fafc`. Stroke width is thin — edges are visually secondary to nodes.
+Drag from a boundary dot to a dot on another node. The preview and finished edge use clean right-angle smooth-step routing with rounded ends and an arrowhead at the target. Edges stay slightly dimmed at rest, brighten on hover or selection, and use a wider invisible hit path. Double-clicking an edge edits its midpoint pill-badge label inline; active unlabeled edges show a faint midpoint hint.
 
 ### Node Shapes
 
-6 supported shapes, defined in `types/canvas.ts` as `NODE_SHAPES`. The floating shape panel uses a distinct icon for each shape. Feature 12 shows every dropped node as a neutral bordered rectangle with a centered label. Future shape-specific rendering will use inline SVGs for diamonds, hexagons and cylinders.
+6 supported shapes, defined in `types/canvas.ts` as `NODE_SHAPES`. Rectangles, pills and circles use CSS. Diamonds, hexagons and cylinders use inline SVGs scaled to the node bounds. Labels stay centered. Subtle outlines brighten to the brand accent when selected.
 
 - `rectangle` — default general-purpose node
 - `diamond` — decision / gateway
@@ -81,9 +81,13 @@ Smooth-step path with an arrow marker. Default edge color: `#f8fafc`. Stroke wid
 - `cylinder` — database / storage
 - `hexagon` — external system / boundary
 
+### Node Editing
+
+Selected nodes show small square resize handles, visually distinct from the round connection dots. The minimum size is 96 × 56 canvas units. Empty nodes show “Add label” in muted text. Double-clicking the center opens a textarea over the label. Text stays centered, changes sync while typing, and blur or Escape closes the editor with the latest text.
+
 ### Connection Handles
 
-Small white circular handles, hidden by default, revealed on node hover. Appear at all four sides of a node.
+Small white circular handles appear on hover, selection, node drag and connection. Rectangles, diamonds, circles, pills and cylinders have four at the top, right, bottom and left. Hexagons have six, one at the midpoint of each side. Dragging the body moves the node. Dragging a handle draws a connection.
 
 ### Canvas Background
 
@@ -96,8 +100,8 @@ shadcn/ui on top of Tailwind. No custom design system. Components live in `compo
 ## Layout Patterns
 
 - Editor workspace: the canvas fills the window edge to edge below the compact navbar. Projects and AI Copilot float above it as inset, rounded panels with subtle shadows. Toggling either panel preserves the canvas size and graph position. On narrow screens only one sidebar opens at a time.
-- Workspace canvas: React Flow dots on the base background, a compact MiniMap at the top right and attribution at the bottom left. On desktop the MiniMap and attribution move clear of the open sidebars. Loading and connection error messages stay inside the workspace.
-- Shape panel: a pill-shaped toolbar centered near the bottom of the canvas. On small screens it sits above the attribution and Liveblocks badge. Dropped shapes are centered on the pointer.
+- Workspace canvas: React Flow dots on the base background, a pill-shaped control bar at the bottom left above the shape panel (zoom out, fit view, zoom in, divider, undo, redo), and attribution at the bottom left. On desktop the bottom-left control bar and attribution move clear of the open projects sidebar. Loading and connection error messages stay inside the workspace.
+- Shape panel: a pill-shaped toolbar centered near the bottom of the canvas. On small screens it sits above the attribution and Liveblocks badge. A translucent preview follows the cursor at the current canvas zoom and uses the same shape, dimensions and center as the dropped node. It disappears when the drag ends.
 - Sidebar: dark surface with a subtle border. On the editor home screen the project list remains a floating overlay.
 - Modals and dialogs: centered overlay, `rounded-3xl`, dark background with backdrop blur.
 - Navbar: dark top bar with a bottom border. In a workspace, show the project name and Workspace label beside the sidebar toggle, with Share, AI and the account menu on the right.

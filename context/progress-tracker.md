@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Floating workspace panels complete
+- [17 Canvas ergonomics](feature-specs/17-canvas-ergonomics.md) complete
 
 ## Current Goal
 
-- The canvas fills the window below the navbar. Confirm the signed-in collaboration experience with two Clerk accounts.
+- The canvas includes a pill-shaped bottom-left control bar (zoom out, fit view, zoom in, divider, undo, redo) above the shape panel, keyboard shortcuts via `hooks/useKeyboardShortcuts.ts`, and no minimap.
 
 ## Completed
 
@@ -36,9 +36,21 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - [11 Base canvas](feature-specs/11-base-canvas.md) - Replaced the placeholder with a Liveblocks-backed React Flow canvas. New rooms start empty. The canvas supports loose connections, fitView, a MiniMap, a dotted background, loading and connection error states. Shared canvasNode and canvasEdge types include node labels, colors and shapes.
 
-- [12 Shape panel](feature-specs/12-shape-panel.md) - A floating bottom-center toolbar offers rectangle, diamond, circle, pill, cylinder and hexagon. Dragging carries the shape and dimensions. Dropping creates a shared canvasNode with an empty label, the neutral color and a shape-timestamp-counter ID. All six shapes use the same bordered rectangle with a centered label until shape-specific rendering is added.
+- [12 Shape panel](feature-specs/12-shape-panel.md) - A floating bottom-center toolbar offers rectangle, diamond, circle, pill, cylinder and hexagon. Dragging carries the shape and dimensions. Dropping creates a shared canvasNode with an empty label, the neutral color and a shape-timestamp-counter ID.
 
 - Floating workspace panels - Projects and AI Copilot float above the full-width canvas. The MiniMap and attribution move clear of open desktop panels while the graph and shape toolbar stay in place.
+
+- [13 Node shapes](feature-specs/13-node-shape.md) - Rectangles, pills and circles use CSS. Diamonds, hexagons and cylinders use scalable SVGs. Selected outlines brighten. A local preview follows the cursor at canvas zoom, matches the dropped shape and clears on drop or cancellation. Node creation is unchanged.
+
+- Canvas connections - Hovering, selecting or dragging a node reveals four boundary dots, or six on a hexagon. Dragging between dots on different nodes previews and creates a smooth Bézier curve. Existing lines use the same routing. Both endpoints stay attached as nodes move.
+
+- [14 Node editing](feature-specs/14-node-editing.md) - Selected nodes show square resize handles (96 × 56 minimum) and double-clicking the centered label area opens an inline textarea over the label with live React Flow/Liveblocks sync, blur/Escape dismissal and canvas interaction isolation.
+
+- [15 Node color toolbar](feature-specs/15-node-color-toolbar.md) - Defined the 8 predefined background/text color pairs in `types/canvas.ts` (reusing `--node-neutral` and `--node-neutral-foreground`), added a floating `NodeToolbar` above selected nodes with active-ring selection and tight text-color hover glow, isolated toolbar pointer interactions, and wired node fill and label/placeholder colors through `updateNodeData`.
+
+- [16 Edge behavior](feature-specs/16-edge-behavior.md) - Added `CanvasEdgeView` with `getSmoothStepPath` right-angle routing, `BaseEdge` 24px interaction hit width, `EdgeLabelRenderer` midpoint pill-badge labels, faint active-edge hints, auto-growing inline label input saving on blur/Enter/Escape via `updateEdgeData`, rounded light stroke + `MarkerType.ArrowClosed` defaults, `ConnectionLineType.SmoothStep`, and handle fade-in transitions.
+
+- [17 Canvas ergonomics](feature-specs/17-canvas-ergonomics.md) - Added `CanvasControls` as a pill-shaped bottom-left toolbar above the shape panel with animated React Flow zoom/fit-view buttons, divider, and disabled-aware Liveblocks undo/redo buttons; added `hooks/useKeyboardShortcuts.ts` for `+`/`=`, `-`, `Cmd/Ctrl + Z`, `Cmd/Ctrl + Shift + Z`, and `Cmd/Ctrl + Y` (skipping editable fields); and removed `<MiniMap />`.
 
 ## In Progress
 
@@ -75,6 +87,18 @@ Update this file whenever the current phase, active feature, or implementation s
 - Keep generated shadcn components unchanged. Apply the dark palette and radius scale in app/globals.css.
 
 ## Session Notes
+
+- Feature 17 passed `npx tsc --noEmit`, `npm run lint` and `npm run build` after all edits. Created `hooks/useKeyboardShortcuts.ts` and `components/editor/canvas-controls.tsx`, wired Liveblocks `useUndo`/`useRedo`/`useCanUndo`/`useCanRedo` and removed `<MiniMap />` in `components/editor/workspace-canvas.tsx`, updated `.controlBar` layout and removed minimap rules in `components/editor/editor.module.css`, and synced `ui-context.md`.
+
+- Feature 16 passed `npx tsc --noEmit`, `npm run lint` and `npm run build` after all edits. Implemented `CanvasEdgeData` in `types/canvas.ts`, `CanvasEdgeView` in `components/editor/canvas-edge.tsx`, edge defaults and `SmoothStep` connection line in `components/editor/workspace-canvas.tsx`, edge dimming/brightening, handle fade-in and label grid CSS in `components/editor/editor.module.css`, and synced `architecture-context.md` and `ui-context.md`.
+
+- Feature 15 passed `npx tsc --noEmit`, `npm run lint` and `npm run build` after all edits. Implemented `NODE_COLOR_PALETTE` and `getNodeColorPair` in `types/canvas.ts`, `NodeColorToolbar` using React Flow's `NodeToolbar`, swatch styling/glow in `components/editor/editor.module.css`, and dynamic fill/text color rendering in `components/editor/canvas-node.tsx` and `components/editor/node-label.tsx`.
+
+- Feature 14 passed `npx tsc --noEmit`, `npm run lint` and `npm run build` after final edits. Updated the empty-label `span` and `::placeholder` to 60% of `--node-neutral-foreground` (raising placeholder contrast on `--node-neutral` above 4.5:1) and added `leading-tight` on the label wrapper for vertical clearance in the smallest 96 × 56 diamond label area; verified the compiled rules in `.next/static/chunks/`.
+
+- Automatic connections passed the production build, TypeScript and lint. Two Edge sessions with simulated Clerk identities and Liveblocks verified that direct and looping drags produce a single Bézier curve in preview and on drop. New edges store no pointer samples. An edge with older bend data stayed smooth after moving a node and reopening the room. Also checked dot placement, selection, zoom, cancelled and same-node drops, synchronization and deletion. The temporary room was removed and database changes rolled back.
+
+- Feature 13 passed the production build, TypeScript and lint. Two Edge sessions with simulated Clerk identities, PostgreSQL and the Liveblocks development service verified all six shapes, selected borders, centered labels, SVG scaling and room re-entry. Only the dragging session saw the ghost. Its bounds matched the node after pan and zoom, and cancellation left the graph unchanged. Increased mobile toolbar clearance to avoid the Liveblocks badge at 320px. Temporary rooms were deleted and test transactions rolled back.
 
 - Floating workspace panels passed the production build, TypeScript and lint. Edge checks with local sample data verified full canvas dimensions, unchanged pan and node positions across all desktop panel states, toolbar alignment, mobile sidebar switching and backdrop dismissal at 1280px, 1024px and 390px.
 

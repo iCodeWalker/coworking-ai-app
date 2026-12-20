@@ -41,6 +41,7 @@
 - The server checks /editor/[roomId] against the same owner or collaborator criteria before rendering the workspace. Missing and inaccessible rooms show the same denial screen. The project ID is also the Liveblocks room ID. For editor creation the server derives the ID from the name and a short random suffix supplied by the editor. Renaming preserves the ID. Requests without a suffix retain Prisma's default ID.
 - POST /api/liveblocks-auth verifies Clerk identity and project membership before contacting Liveblocks. New rooms are private and each session grants write access only to the requested project.
 - The server renders the workspace shell after checking access. The client canvas joins the project room and uses useLiveblocksFlow to synchronize nodes and edges in Liveblocks Storage. New graphs start empty. Artifact snapshots are separate from the live graph.
+- A canvasEdge links named handles on two different nodes with right-angle smooth-step routing, rounded light strokes, arrowheads, and optional inline labels stored in `edge.data.label` and synced via `updateEdgeData`. The preview stays local. New edges omit pointer samples and the renderer ignores any bends saved on older edges.
 
 ## Starter System Designs
 

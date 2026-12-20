@@ -1,15 +1,28 @@
 "use client";
 
-import { ClientSideSuspense, LiveblocksProvider, RoomProvider, useStatus } from "@liveblocks/react";
+import {
+  ClientSideSuspense,
+  LiveblocksProvider,
+  RoomProvider,
+  useCanRedo,
+  useCanUndo,
+  useRedo,
+  useStatus,
+  useUndo,
+} from "@liveblocks/react";
 import { useLiveblocksFlow } from "@liveblocks/react-flow";
 import {
-  Background, BackgroundVariant, ConnectionMode, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow,
+  Background, BackgroundVariant, ConnectionLineType, ConnectionMode, MarkerType,
+  ReactFlow, ReactFlowProvider, useReactFlow, type DefaultEdgeOptions,
 } from "@xyflow/react";
 import { LoaderCircle, WifiOff } from "lucide-react";
 import { catchError } from "next/error";
 import { useState, type DragEvent } from "react";
+import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { createCanvasNode, readShapePayload, SHAPE_DRAG_TYPE } from "@/lib/canvas-shapes";
 import type { CanvasEdge, CanvasNode } from "@/types/canvas";
+import { CanvasControls } from "./canvas-controls";
+import { CanvasEdgeView } from "./canvas-edge";
 import { CanvasNodeView } from "./canvas-node";
 import { ShapePanel } from "./shape-panel";
 import "@xyflow/react/dist/style.css";
@@ -69,6 +82,20 @@ function RoomCanvas() {
 }
 
 const nodeTypes = { canvasNode: CanvasNodeView };
+const edgeTypes = { canvasEdge: CanvasEdgeView };
+const defaultEdgeOptions: DefaultEdgeOptions = {
+  type: "canvasEdge",
+  style: {
+    stroke: "var(--text-primary)",
+    strokeWidth: 1.5,
+    strokeLinecap: "round",
+  },
+  markerEnd: {
+    type: MarkerType.ArrowClosed,
+    width: 16,
+    height: 16,
+  },
+};
 
 function handleDragOver(event: DragEvent<HTMLDivElement>) {
   if (!event.dataTransfer.types.includes(SHAPE_DRAG_TYPE)) return;
@@ -77,7 +104,14 @@ function handleDragOver(event: DragEvent<HTMLDivElement>) {
 }
 
 function CanvasFlow() {
-  const { screenToFlowPosition } = useReactFlow<CanvasNode, CanvasEdge>();
+  const reactFlow = useReactFlow<CanvasNode, CanvasEdge>();
+  const undo = useUndo();
+  const redo = useRedo();
+  const canUndo = useCanUndo();
+  const canRedo = useCanRedo();
+
+  useKeyboardShortcuts({ reactFlow, onUndo: undo, onRedo: redo });
+
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onDelete } =
     useLiveblocksFlow<CanvasNode, CanvasEdge>({
       suspense: true,
@@ -94,7 +128,7 @@ function CanvasFlow() {
     const payload = readShapePayload(event.dataTransfer.getData(SHAPE_DRAG_TYPE));
     if (!payload) return;
 
-    const position = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+    const position = reactFlow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
     onNodesChange([{ type: "add", item: createCanvasNode(payload, position) }]);
   }
 
@@ -105,18 +139,28 @@ function CanvasFlow() {
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}
+      edgeTypes={edgeTypes}
+      defaultEdgeOptions={defaultEdgeOptions}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
       onNodesChange={onNodesChange}
       onEdgesChange={onEdgesChange}
-      onConnect={onConnect}
       onDelete={onDelete}
+      onConnect={onConnect}
       connectionMode={ConnectionMode.Loose}
+      connectionLineType={ConnectionLineType.SmoothStep}
+      isValidConnection={({ source, target }) => source !== target}
       attributionPosition="bottom-left"
       fitView={fitOnOpen}
     >
       <Background variant={BackgroundVariant.Dots} gap={22} size={1.5} />
-      <MiniMap position="top-right" />
+      <CanvasControls
+        reactFlow={reactFlow}
+        onUndo={undo}
+        onRedo={redo}
+        canUndo={canUndo}
+        canRedo={canRedo}
+      />
       <ShapePanel />
     </ReactFlow>
   );
