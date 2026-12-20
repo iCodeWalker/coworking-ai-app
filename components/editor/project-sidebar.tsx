@@ -1,4 +1,5 @@
-import { FolderOpen, Plus, Users, X } from "lucide-react";
+import { FolderOpen, Pencil, Plus, Trash2, Users, X } from "lucide-react";
+import type { Project } from "./use-project-dialogs";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -6,7 +7,10 @@ import { cn } from "@/lib/utils";
 interface ProjectSidebarProps {
   isOpen: boolean;
   onClose: () => void;
-  onNewProject?: () => void;
+  projects: Project[];
+  onNewProject: () => void;
+  onRename: (project: Project) => void;
+  onDelete: (project: Project) => void;
 }
 
 const groups = [
@@ -14,7 +18,9 @@ const groups = [
   { value: "shared", label: "Shared", icon: Users, message: "No projects shared with you yet" },
 ];
 
-export function ProjectSidebar({ isOpen, onClose, onNewProject }: ProjectSidebarProps) {
+export function ProjectSidebar({
+  isOpen, onClose, projects, onNewProject, onRename, onDelete,
+}: ProjectSidebarProps) {
   return (
     <aside
       id="project-sidebar"
@@ -31,20 +37,46 @@ export function ProjectSidebar({ isOpen, onClose, onNewProject }: ProjectSidebar
           <X className="size-5 text-copy-secondary" />
         </Button>
       </header>
-      <Tabs defaultValue="mine" className="flex-1">
+      <Tabs defaultValue="mine" className="min-h-0 flex-1">
         <TabsList aria-label="Project groups" className="w-full">
           {groups.map(({ value, label }) => (
             <TabsTrigger key={value} value={value}>{label}</TabsTrigger>
           ))}
         </TabsList>
-        {groups.map(({ value, icon: Icon, message }) => (
-          <TabsContent key={value} value={value} className="content-center py-8 text-center">
-            <Icon className="mx-auto mb-3 size-8 text-copy-muted" aria-hidden />
-            <p className="text-sm text-copy-secondary">{message}</p>
-          </TabsContent>
-        ))}
+        {groups.map(({ value, icon: Icon, message }) => {
+          const items = projects.filter((project) => project.owned === (value === "mine"));
+          return (
+            <TabsContent key={value} value={value} className="min-h-0 overflow-y-auto">
+              {items.length ? (
+                <ul className="space-y-1 py-2">
+                  {items.map((project) => (
+                    <li key={project.id} className="flex min-h-11 items-center gap-1 rounded-xl px-2 hover:bg-subtle">
+                      <Icon className="mr-2 size-4 shrink-0 text-copy-muted" aria-hidden />
+                      <span className="flex-1 truncate text-sm" title={project.name}>{project.name}</span>
+                      {project.owned && (
+                        <>
+                          <Button variant="ghost" size="icon-sm" aria-label={`Rename ${project.name}`} onClick={() => onRename(project)}>
+                            <Pencil className="size-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon-sm" aria-label={`Delete ${project.name}`} onClick={() => onDelete(project)}>
+                            <Trash2 className="size-4 text-error" />
+                          </Button>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="grid h-full content-center text-center">
+                  <Icon className="mx-auto mb-3 size-8 text-copy-muted" aria-hidden />
+                  <p className="text-sm text-copy-secondary">{message}</p>
+                </div>
+              )}
+            </TabsContent>
+          );
+        })}
       </Tabs>
-      <Button className="w-full" disabled={!onNewProject} onClick={onNewProject}>
+      <Button className="w-full" onClick={onNewProject}>
         <Plus className="size-5" />
         New Project
       </Button>
