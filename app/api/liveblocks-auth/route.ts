@@ -1,7 +1,9 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
+import { LiveblocksError } from "@liveblocks/node";
 import { getCursorColor } from "@/lib/cursor-color";
 import { getLiveblocks } from "@/lib/liveblocks";
 import { getAccessibleProject, verifiedPrimaryEmail } from "@/lib/project-access";
+import { AI_CHAT_FEED_ID, AI_STATUS_FEED_ID, ROOM_CHAT_FEED_ID } from "@/types/tasks";
 
 export async function POST(request: Request) {
   const { isAuthenticated, userId } = await auth();
@@ -34,6 +36,17 @@ export async function POST(request: Request) {
     }
 
     await liveblocks.getOrCreateRoom(project.id, { defaultAccesses: [] });
+    const { data: feeds } = await liveblocks.getFeeds({ roomId: project.id });
+    const existingFeedIds = new Set(feeds.map((feed) => feed.feedId));
+    for (const feedId of [AI_STATUS_FEED_ID, AI_CHAT_FEED_ID, ROOM_CHAT_FEED_ID]) {
+      if (!existingFeedIds.has(feedId)) {
+        await liveblocks
+          .createFeed({ roomId: project.id, feedId })
+          .catch((error) => {
+            if (!(error instanceof LiveblocksError && error.status === 409)) throw error;
+          });
+      }
+    }
     const session = liveblocks.prepareSession(userId, {
       userInfo: {
         name: user.fullName?.trim() || user.username || "Collaborator",

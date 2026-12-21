@@ -1,5 +1,6 @@
 "use client";
 
+import { LiveblocksProvider, RoomProvider } from "@liveblocks/react";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,60 @@ export function EditorShell({
     }
   }, []);
 
+  const layout = (
+    <div className={styles.layout}>
+      {(projectsOpen || aiOpen) && (
+        <button
+          type="button"
+          aria-label="Dismiss sidebar"
+          className={`absolute inset-0 z-10 bg-base/70 ${activeProject ? "lg:hidden" : "md:hidden"}`}
+          onClick={() => setOpen(projectsOpen ? "projects" : "ai", false)}
+        />
+      )}
+      <ProjectSidebar
+        isOpen={projectsOpen}
+        onClose={() => setOpen("projects", false)}
+        ownedProjects={ownedProjects}
+        sharedProjects={sharedProjects}
+        activeProjectId={activeProject?.id}
+        onNewProject={actions.createProject}
+        onRename={actions.renameProject}
+        onDelete={actions.deleteProject}
+      />
+      <main
+        className={activeProject ? styles.workspaceMain : "relative z-0 h-full"}
+        data-projects-open={projectsOpen}
+        data-ai-open={aiOpen}
+      >
+        <CanvasSaveContext.Provider value={setSave}>
+          <CanvasTemplateProvider value={registerImportHandler}>
+            {children ?? (
+              <div className="grid h-full place-content-center justify-items-center px-6 text-center">
+                <h1 className="text-2xl font-semibold tracking-tight">
+                  Create a project or open an existing one
+                </h1>
+                <p className="mt-2 text-sm text-copy-secondary">
+                  Start a new architecture workspace, or choose a project from the sidebar.
+                </p>
+                <Button className="mt-6" onClick={actions.createProject}>
+                  <Plus className="size-5" />
+                  New Project
+                </Button>
+              </div>
+            )}
+          </CanvasTemplateProvider>
+        </CanvasSaveContext.Provider>
+      </main>
+      {activeProject && (
+        <AiSidebar
+          projectId={activeProject.id}
+          isOpen={aiOpen}
+          onClose={() => setOpen("ai", false)}
+        />
+      )}
+    </div>
+  );
+
   return (
     <div className={`${styles.shell} flex h-dvh flex-col overflow-hidden`}>
       <EditorNavbar
@@ -50,51 +105,19 @@ export function EditorShell({
         onToggleAi={() => setOpen("ai", !aiOpen)}
         onOpenTemplates={activeProject ? () => setTemplatesOpen(true) : undefined}
       />
-      <div className={styles.layout}>
-        {(projectsOpen || aiOpen) && (
-          <button
-            type="button"
-            aria-label="Dismiss sidebar"
-            className={`absolute inset-0 z-10 bg-base/70 ${activeProject ? "lg:hidden" : "md:hidden"}`}
-            onClick={() => setOpen(projectsOpen ? "projects" : "ai", false)}
-          />
-        )}
-        <ProjectSidebar
-          isOpen={projectsOpen}
-          onClose={() => setOpen("projects", false)}
-          ownedProjects={ownedProjects}
-          sharedProjects={sharedProjects}
-          activeProjectId={activeProject?.id}
-          onNewProject={actions.createProject}
-          onRename={actions.renameProject}
-          onDelete={actions.deleteProject}
-        />
-        <main
-          className={activeProject ? styles.workspaceMain : "relative z-0 h-full"}
-          data-projects-open={projectsOpen}
-          data-ai-open={aiOpen}
-        >
-          <CanvasSaveContext.Provider value={setSave}>
-            <CanvasTemplateProvider value={registerImportHandler}>
-              {children ?? (
-                <div className="grid h-full place-content-center justify-items-center px-6 text-center">
-                  <h1 className="text-2xl font-semibold tracking-tight">
-                    Create a project or open an existing one
-                  </h1>
-                  <p className="mt-2 text-sm text-copy-secondary">
-                    Start a new architecture workspace, or choose a project from the sidebar.
-                  </p>
-                  <Button className="mt-6" onClick={actions.createProject}>
-                    <Plus className="size-5" />
-                    New Project
-                  </Button>
-                </div>
-              )}
-            </CanvasTemplateProvider>
-          </CanvasSaveContext.Provider>
-        </main>
-        {activeProject && <AiSidebar isOpen={aiOpen} onClose={() => setOpen("ai", false)} />}
-      </div>
+      {activeProject ? (
+        <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
+          <RoomProvider
+            key={activeProject.id}
+            id={activeProject.id}
+            initialPresence={{ cursor: null, thinking: false }}
+          >
+            {layout}
+          </RoomProvider>
+        </LiveblocksProvider>
+      ) : (
+        layout
+      )}
       <ProjectDialog {...actions} />
       {activeProject && (
         <StarterTemplatesModal

@@ -1,7 +1,7 @@
 import { useAuth } from "@clerk/nextjs";
 import { shallow, useOther, useOthersMapped } from "@liveblocks/react";
 import { Panel, useViewport } from "@xyflow/react";
-import { MousePointer2 } from "lucide-react";
+import { LoaderCircle, MousePointer2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import styles from "./editor.module.css";
@@ -33,7 +33,7 @@ function Avatar({ name, avatar }: Liveblocks["UserMeta"]["info"]) {
 function CollaboratorCursor({ connectionId }: { connectionId: number }) {
   const { x, y, zoom } = useViewport();
   const { info, presence } = useOther(connectionId, (other) => other);
-  const { cursor } = presence;
+  const { cursor, thinking } = presence;
   if (!cursor) return null;
 
   return (
@@ -47,10 +47,11 @@ function CollaboratorCursor({ connectionId }: { connectionId: number }) {
     >
       <MousePointer2 className="size-5 fill-current drop-shadow-sm" />
       <span
-        className="-mt-1 ml-4 block max-w-40 truncate rounded-xl px-2 py-1 text-xs font-medium"
+        className="-mt-1 ml-4 inline-flex max-w-44 items-center gap-1.5 rounded-xl px-2 py-1 text-xs font-medium"
         style={{ backgroundColor: info.color, color: "var(--bg-base)" }}
       >
-        {info.name}
+        {thinking && <LoaderCircle className="size-3 shrink-0 motion-safe:animate-spin" aria-hidden />}
+        <span className="truncate">{info.name}</span>
       </span>
     </div>
   );

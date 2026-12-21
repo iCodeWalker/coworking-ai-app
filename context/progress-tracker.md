@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- [21 Canvas autosave](feature-specs/21-canvas-autosave.md) complete
+- [26 Design agent frontend](feature-specs/26-design-agent-frontend.md) complete
 
 ## Current Goal
 
-- Persist canvas snapshots in Vercel Blob, restore only empty rooms and show save status in the workspace.
+- Feature 26 (`26-design-agent-frontend.md`) complete. Ready for the next feature specification.
 
 ## Completed
 
@@ -62,6 +62,14 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - [21 Canvas autosave](feature-specs/21-canvas-autosave.md) - Authorized canvas GET and PUT routes store validated JSON in private Vercel Blob and reuse Prisma's canvasJsonPath. The workspace debounces writes for 1.2 seconds, shows save status and retry, and checks Liveblocks again before restoring an empty room.
 
+- [22 Design agent API](feature-specs/22-design-agent-api.md) - Added `TaskRun` model (`runId` unique + indexed, `projectId`, `userId`, `[userId, projectId]` index, `createdAt`) and applied migration `20261221162354_add_task_run`, added minimal `design-agent` `schemaTask` in `trigger/design-agent.ts`, and implemented `POST /api/ai/design` and `POST /api/ai/design/token` with Clerk auth, project/run ownership checks, and run-scoped Trigger.dev public tokens.
+
+- [23 Design agent logic](feature-specs/23-design-agent-logic.md) - Implemented Gemini (`@ai-sdk/google`, `gemini-2.5-flash`) multi-step tool calling in `trigger/design-agent.ts` via `@liveblocks/react-flow/node` (`mutateFlow`) supporting `addNode`, `moveNode`, `resizeNode`, `updateNodeData`, `deleteNode`, `addEdge`, `deleteEdge`, and `getCanvas` with allowed shapes, `NODE_COLORS` palette, 96×56 minimum bounds, valid shape handles, spacing prompts, Liveblocks AI presence (`cursor` + `thinking`), shared status feed (`aiStatus`/`aiActivity` storage, `broadcastEvent`, Trigger.dev `metadata`), error handling, and `finally` presence cleanup.
+
+- [24 AI presence state](feature-specs/24-ai-presence-state.md) - Added `types/tasks.ts` (`AI_STATUS_FEED_ID`, `aiStatusFeedPayloadSchema`, `parseAiStatusFeedMessage`), created/reused `ai-status-feed` in `app/api/liveblocks-auth/route.ts` and `AiSidebar` (`useFeeds`/`useCreateFeed`), lifted `LiveblocksProvider` + `RoomProvider` in `EditorShell` so `AiSidebar` and `WorkspaceCanvas` share one room, added latest-message status display and input/send lock in `AiSidebar`, connected `trigger/design-agent.ts` `publishAiStatus` to `ai-status-feed`, and added `thinking` spinners to `CollaboratorCursor` in `components/editor/canvas-presence.tsx`.
+- [25 Sidebar chat feed](feature-specs/25-sidebar-chat-feed.md) - Added `AI_CHAT_FEED_ID` (`"ai-chat"`), `AI_CHAT_ROLES`, `aiChatFeedPayloadSchema` (`sender`, optional `senderId`, `role`, `content`, `timestamp`), `AiChatFeedPayload`, and `parseAiChatFeedMessage` in `types/tasks.ts`; ensured `ai-chat` feed creation alongside `ai-status-feed` in `app/api/liveblocks-auth/route.ts` and `components/editor/ai-sidebar.tsx`; subscribed `AiSidebar` to `ai-chat` via `useFeedMessages`, rendered validated messages in ascending order with sender, timestamp, and content, and wired `useCreateFeedMessage` sending with draft clearing on success and inline error reporting on failure while keeping `ai-status-feed` strictly separate.
+- [26 Design agent frontend](feature-specs/26-design-agent-frontend.md) - Passed `projectId` from `EditorShell` to `AiSidebar`; wired prompt submission in `components/editor/ai-sidebar.tsx` to post the user message to `ai-chat`, trigger `POST /api/ai/design`, obtain the run-scoped token (via response or `POST /api/ai/design/token`), subscribe with `useRealtimeRun`, disable input and show a loading spinner on the green submit button while active, display a dark-base/green-accent compact status strip above the input from `ai-status-feed` only during active runs, style user/AI chat bubbles with design tokens, post AI summaries or errors back to `ai-chat`, and added a dedicated `Chat` tab using a separate `ROOM_CHAT_FEED_ID` (`"room-chat"`) feed in `types/tasks.ts` and `app/api/liveblocks-auth/route.ts` for real-time collaborator messaging isolated from `ai-chat` and `ai-status-feed`.
+
 ## In Progress
 
 - None.
@@ -103,6 +111,15 @@ Update this file whenever the current phase, active feature, or implementation s
 - Keep generated shadcn components unchanged. Apply the dark palette and radius scale in app/globals.css.
 
 ## Session Notes
+
+- Separated the `Chat` tab onto its own `ROOM_CHAT_FEED_ID` (`"room-chat"`) feed in `types/tasks.ts`, `app/api/liveblocks-auth/route.ts`, and `components/editor/ai-sidebar.tsx` so collaborator group chat stays strictly isolated from `AI Architect` (`ai-chat`) and `ai-status-feed`.
+- Feature 26 passed `npx tsc --noEmit`, `npm run lint`, and `npm run build` after final edits. Wired `AiSidebar` to push prompts to `ai-chat`, call `POST /api/ai/design` (+ `POST /api/ai/design/token` when needed), track active runs via `useRealtimeRun` inside `DesignRunMonitor`, show an active-only `ai-status-feed` strip above the input, disable input/show spinner while running, apply token-based green/dark chat styling, and post final summaries or errors to `ai-chat`.
+- Feature 25 passed `npx tsc --noEmit`, `npm run lint`, and `npm run build` after final edits. Added `ai-chat` Zod schema and parser in `types/tasks.ts`, ensured `ai-chat` room feed creation in `app/api/liveblocks-auth/route.ts` and `components/editor/ai-sidebar.tsx`, and implemented validated `ai-chat` message rendering and `useCreateFeedMessage` sending in `AiSidebar` separate from `ai-status-feed`.
+- Feature 24 passed `npx tsc --noEmit`, `npm run lint` and `npm run build` after final edits. Created `types/tasks.ts`, ensured `ai-status-feed` in `app/api/liveblocks-auth/route.ts` and `components/editor/ai-sidebar.tsx` (matching `@liveblocks/core`'s `Feed.feedId`), shared `LiveblocksProvider`/`RoomProvider` across `EditorShell` and `WorkspaceCanvas` via `useIsInsideRoom`, added `thinking` spinners to `CollaboratorCursor`, and emitted feed messages from `trigger/design-agent.ts`.
+
+- Feature 23 passed `npx tsc --noEmit`, `npm run lint` and `npm run build` after final edits. Updated `trigger/design-agent.ts` with `createGoogleGenerativeAI` (supporting `GOOGLE_GENERATIVE_AI_API_KEY`, `GOOGLE_AI_API_KEY`, or `GEMINI_API_KEY`), serialized `mutateFlow` canvas tools, `liveblocks.setPresence` cursor/thinking updates with `finally` cleanup, and status updates across Trigger.dev `metadata`, Liveblocks `aiStatus`/`aiActivity` storage, and `broadcastEvent`.
+
+- Feature 22 passed `npx tsc --noEmit`, `npm run lint` and `npm run build` after all edits. Updated `prisma.config.ts` (`schema: "prisma"` + `.env.local` loading) so Prisma multi-file schemas generate cleanly, created `prisma/models/task-run.prisma` and applied migration `20261221162354_add_task_run`, added `trigger/design-agent.ts`, `app/api/ai/design/route.ts`, and `app/api/ai/design/token/route.ts`, and ignored `.trigger/**` in `eslint.config.mjs`.
 
 - Workspace fixes passed production build and lint. Simulated checks covered deletion, editable targets and save feedback. React Flow utility checks covered 18 shape/zoom combinations and 16 cardinal handle pairs. Signed-in browser and multi-client verification remain open.
 

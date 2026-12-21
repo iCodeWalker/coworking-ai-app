@@ -6,6 +6,7 @@ import {
   RoomProvider,
   useCanRedo,
   useCanUndo,
+  useIsInsideRoom,
   useRedo,
   useRoom,
   useStatus,
@@ -40,14 +41,20 @@ interface WorkspaceCanvasProps {
 }
 
 export function WorkspaceCanvas({ roomId }: WorkspaceCanvasProps) {
+  const insideRoom = useIsInsideRoom();
+
   return (
     <section aria-label="Project canvas" className="h-full bg-base">
       <CanvasBoundary key={roomId}>
-        <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
-          <RoomProvider id={roomId} initialPresence={{ cursor: null, thinking: false }}>
-            <RoomCanvas />
-          </RoomProvider>
-        </LiveblocksProvider>
+        {insideRoom ? (
+          <RoomCanvas />
+        ) : (
+          <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
+            <RoomProvider id={roomId} initialPresence={{ cursor: null, thinking: false }}>
+              <RoomCanvas />
+            </RoomProvider>
+          </LiveblocksProvider>
+        )}
       </CanvasBoundary>
     </section>
   );
