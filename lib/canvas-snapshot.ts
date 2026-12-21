@@ -8,7 +8,7 @@ export interface CanvasSnapshot {
 
 // Persist graph data only. Selection, dragging and DOM measurements are transient.
 const id = z.string().min(1);
-const node = z.object({
+export const canvasNodeSchema = z.object({
   id,
   type: z.literal("canvasNode"),
   position: z.object({ x: z.number(), y: z.number() }),
@@ -22,7 +22,7 @@ const node = z.object({
   }),
 });
 
-const edge = z.object({
+export const canvasEdgeSchema = z.object({
   id,
   type: z.literal("canvasEdge").optional(),
   source: id,
@@ -43,8 +43,8 @@ const edge = z.object({
 });
 
 export const canvasSnapshotSchema = z.object({
-  nodes: z.array(node),
-  edges: z.array(edge),
+  nodes: z.array(canvasNodeSchema),
+  edges: z.array(canvasEdgeSchema),
 }).refine(({ nodes, edges }) => {
   const ids = new Set(nodes.map((item) => item.id));
   return ids.size === nodes.length &&

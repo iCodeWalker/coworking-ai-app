@@ -40,3 +40,31 @@ export function getAccessibleProject(roomId: string, identity: ProjectIdentity) 
     select: { id: true, name: true },
   });
 }
+
+export async function authorizeProjectAccess(
+  projectId: string,
+): Promise<{ id: string; name: string } | Response> {
+  const { isAuthenticated, userId } = await auth();
+  if (!isAuthenticated || !userId) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const trimmedId = projectId.trim();
+  if (!trimmedId) {
+    return Response.json({ error: "Invalid project ID" }, { status: 400 });
+  }
+
+  const primaryEmail = await getVerifiedPrimaryEmail();
+  const project = await getAccessibleProject(trimmedId, { userId, primaryEmail });
+  if (project) {
+    return project;
+  }
+
+  const exists = await prisma.project.findUnique({
+    where: { id: trimmedId },
+    select: { id: true },
+  });
+  return exists
+    ? Response.json({ error: "Forbidden" }, { status: 403 })
+    : Response.json({ error: "Project not found" }, { status: 404 });
+}

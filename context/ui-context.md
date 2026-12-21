@@ -106,7 +106,7 @@ shadcn/ui on top of Tailwind. No custom design system. Components live in `compo
 - Shape panel: a pill-shaped toolbar centered near the bottom of the canvas. On small screens it sits above the attribution and Liveblocks badge. A translucent preview follows the cursor at the current canvas zoom and uses the same shape, dimensions and center as the dropped node. It disappears when the drag ends.
 - Sidebar: dark surface with a subtle border. On the editor home screen the project list remains a floating overlay. The floating AI Workspace uses indigo accents for AI Architect and Specs, a scrollable chat above a growing composer, and a demo spec card.
 - Modals and dialogs: centered overlay, `rounded-3xl`, dark background with backdrop blur.
-- Navbar: dark top bar with a bottom border. In a workspace, show the project name and Workspace label beside the sidebar toggle, with Save, Templates, Share and AI on the right. Save shows Saving... during a write and briefly shows Saved or Error. Only editor home shows the account menu.
+- Navbar: dark top bar with a bottom border. In a workspace, show the project name and Workspace label beside the sidebar toggle, with Save, Templates, Share, AI, and the account menu (`UserButton`) on the right. Save shows Saving... during a write and briefly shows Saved or Error.
 
 ## Icons
 

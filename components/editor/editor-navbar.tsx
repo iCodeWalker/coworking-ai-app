@@ -93,7 +93,7 @@ export function EditorNavbar({
             </Button>
           </>
         )}
-        {!project && <UserButton />}
+        <UserButton />
       </div>
     </nav>
   );

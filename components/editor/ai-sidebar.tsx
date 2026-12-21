@@ -15,7 +15,6 @@ import { useRealtimeRun } from "@trigger.dev/react-hooks";
 import {
   ArrowUp,
   Bot,
-  Download,
   FileText,
   LoaderCircle,
   MessageSquare,
@@ -38,6 +37,7 @@ import {
   type AiChatFeedPayload,
 } from "@/types/tasks";
 import styles from "./editor.module.css";
+import { SpecsPanel } from "./specs-panel";
 
 interface AiSidebarProps {
   isOpen: boolean;
@@ -63,7 +63,6 @@ const starters = [
 
 const tabStyle =
   "flex-auto gap-1 px-2 text-xs text-copy-muted data-[state=active]:bg-ai/15! data-[state=active]:text-ai-text!";
-const specActionStyle = "bg-ai text-white hover:bg-ai/90";
 const submitActionStyle = "bg-success text-base hover:bg-success/90 disabled:opacity-40";
 const ROOM_FEEDS = [AI_STATUS_FEED_ID, AI_CHAT_FEED_ID, ROOM_CHAT_FEED_ID] as const;
 type ChatFeedId = typeof AI_CHAT_FEED_ID | typeof ROOM_CHAT_FEED_ID;
@@ -313,6 +312,8 @@ function RoomAiSidebar({ isOpen, onClose, projectId }: AiSidebarProps) {
       <AiSidebarShell
         isOpen={isOpen}
         onClose={onClose}
+        projectId={projectId ?? room.id}
+        roomId={room.id}
         isRunning={isRunActive}
         statusStrip={statusStrip}
         hasChatFeed={hasChatFeed}
@@ -421,6 +422,7 @@ function ActiveRunStatusBar({ label }: { label: string }) {
 }
 
 interface AiSidebarShellProps extends AiSidebarProps {
+  roomId?: string;
   isRunning: boolean;
   statusStrip?: ReactNode;
   hasChatFeed?: boolean;
@@ -436,6 +438,8 @@ interface AiSidebarShellProps extends AiSidebarProps {
 function AiSidebarShell({
   isOpen,
   onClose,
+  projectId,
+  roomId,
   isRunning,
   statusStrip,
   hasChatFeed = false,
@@ -514,8 +518,8 @@ function AiSidebarShell({
             onSubmitMessage={onSendGroupMessage}
           />
         </TabsContent>
-        <TabsContent value="specs" className="min-h-0 overflow-y-auto p-4">
-          <SpecsPreview />
+        <TabsContent value="specs" className="flex min-h-0 flex-1 flex-col p-4 data-[state=inactive]:hidden">
+          <SpecsPanel projectId={projectId} roomId={roomId} hasChatFeed={hasChatFeed} />
         </TabsContent>
       </Tabs>
     </aside>
@@ -865,29 +869,6 @@ function ChatMessageList({
           </article>
         );
       })}
-    </div>
-  );
-}
-
-function SpecsPreview() {
-  return (
-    <div className="space-y-4">
-      <Button disabled className={cn(specActionStyle, "w-full")}>
-        <Sparkles aria-hidden /> Generate Spec
-      </Button>
-      <article className="rounded-2xl border border-surface-border bg-elevated p-4">
-        <div className="flex items-center gap-2">
-          <FileText className="size-4 shrink-0 text-ai-text" aria-hidden />
-          <h3 className="flex-1 text-sm font-medium">Checkout API</h3>
-          <span className="rounded-full bg-subtle px-2 py-1 text-xs text-copy-secondary">Demo</span>
-        </div>
-        <p className="my-3 text-xs leading-relaxed text-copy-secondary">
-          The checkout service reserves inventory, authorizes payment and publishes an order event for fulfillment.
-        </p>
-        <Button variant="outline" size="sm" disabled>
-          <Download aria-hidden /> Download
-        </Button>
-      </article>
     </div>
   );
 }

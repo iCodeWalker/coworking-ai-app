@@ -87,6 +87,11 @@
     @apply rounded-xl;
   }
 
+  [data-slot="input"],
+  [data-slot="textarea"] {
+    @apply text-copy-primary;
+  }
+
   [data-slot="card"] {
     @apply rounded-2xl;
   }
