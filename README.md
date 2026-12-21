@@ -1,5 +1,18 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Trigger.dev
+
+Set `TRIGGER_PROJECT_REF` in `.env.local` to the project reference (`proj_...`)
+from Trigger.dev. For server-side task submissions, also set `TRIGGER_SECRET_KEY`
+to the development key. Keep it private.
+
+Run `npm run trigger:dev` in a separate terminal and sign in when prompted.
+In the Trigger.dev dashboard, test `health-check` in Development with `{}`.
+Expect `{"ok":true}`. The task does not access application data.
+
+Use `npm run trigger:deploy` to deploy tasks separately from Next.js.
+Set the matching production secret key in the deployed app's server environment.
+
 ## Getting Started
 
 First, run the development server:

@@ -12,6 +12,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Completed
 
+- Added Trigger.dev SDK, worker configuration, development and deployment scripts, and a health-check task.
+
 - [01 Design system](feature-specs/01-design-system.md) - Button, Card, Dialog, Input, Tabs, Textarea, ScrollArea, Lucide icons, shared cn() helper, and dark theme.
 
 - [02 Editor](feature-specs/02-editor.md) - Navbar, floating project sidebar, and reusable dialog content.
@@ -65,6 +67,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - None.
 
 ## Next Up
+
+- Configure TRIGGER_PROJECT_REF and verify health-check in the Trigger.dev development dashboard.
 
 - Verify a signed-in save and restore with the configured private Blob store and concurrent collaborators.
 
